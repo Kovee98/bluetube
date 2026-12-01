@@ -2,6 +2,7 @@ import "pkg:/components/Services/Innertube/BrowseEndpoint.bs"
 import "pkg:/components/Services/Innertube/Constants.bs"
 import "pkg:/components/Services/Innertube/Context.bs"
 import "pkg:/components/Services/Innertube/GetDrmLicenseEndpoint.bs"
+import "pkg:/components/Services/Innertube/LikeEndpoint.bs"
 import "pkg:/components/Services/Innertube/NextEndpoint.bs"
 import "pkg:/components/Services/Innertube/OAuth.bs"
 import "pkg:/components/Services/Innertube/PlayerEndpoint.bs"
@@ -674,6 +675,53 @@ namespace InnertubeService
         accessToken = OptionUtils.Get(options, "accessToken")
 
         request = Innertube.CreateUnsubscribeRequest(channelId, options)
+        request.Cancellation(cancellation)
+        if accessToken <> invalid
+            request.Header("Authorization", "Bearer " + accessToken)
+        end if
+
+        response = request.Await()
+        return {
+            success: response.IsSuccess()
+            error: response.ErrorMessage()
+        }
+    end function
+
+    function GetLikeStatus(videoId as string, options = invalid as object) as object
+        cancellation = OptionUtils.Get(options, "cancellation")
+        accessToken = OptionUtils.Get(options, "accessToken")
+
+        request = Innertube.CreateLikeStatusRequest(videoId, options)
+        request.Cancellation(cancellation)
+        if accessToken <> invalid
+            request.Header("Authorization", "Bearer " + accessToken)
+        end if
+
+        response = request.Await()
+        if not response.IsSuccess()
+            return {
+                error: response.ErrorMessage()
+            }
+        end if
+
+        likeStatus = Innertube.ParseLikeStatus(response.Json())
+        if likeStatus = invalid
+            return {
+                error: "No like status found in the next response"
+            }
+        end if
+
+        return {
+            success: true
+            isLiked: likeStatus = "LIKE"
+        }
+    end function
+
+    function SetLike(videoId as string, liked as boolean, options = invalid as object) as object
+        cancellation = OptionUtils.Get(options, "cancellation")
+        accessToken = OptionUtils.Get(options, "accessToken")
+
+        request = Innertube.CreateLikeRequest(videoId, liked, options)
         request.Cancellation(cancellation)
         if accessToken <> invalid
             request.Header("Authorization", "Bearer " + accessToken)

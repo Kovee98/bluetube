@@ -120,9 +120,7 @@ function TestSetState(newState as string) as void
     m.top.state = newState
 end function
 
-function TestBindLibrary(key as string, videoId as string) as void
-    m.libraryProfileKey = key
-    m.top.libraryService = CreateObject("roSGNode", "LibraryService")
+function TestBindContent(videoId as string) as void
     content = CreateObject("roSGNode", "ContentNode")
     content.addFields({ videoId: videoId })
     m.top.content = content

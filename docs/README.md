@@ -1,7 +1,7 @@
 # BlueTube documentation
 
-BlueTube is a fork of Playlet. Internal package names and the historical architecture
-notes below retain the upstream naming.
+Internal package names, identifiers, and some architecture notes below use the
+legacy `Playlet` naming.
 
 ## BlueTube branding and Roku distribution
 

@@ -1,60 +1,93 @@
+import "pkg:/components/ContentNode/ProfileContentAuthTokenUtils.types.bs"
 import "pkg:/components/Dialog/DialogUtils.bs"
 import "pkg:/components/JobSystem/Jobs.bs"
 import "pkg:/components/JobSystem/JobSystem.bs"
-import "pkg:/components/Services/LibraryService/LibraryStore.bs"
+import "pkg:/source/utils/Locale.bs"
+import "pkg:/source/utils/Types.bs"
 
-function RememberLibraryVideo() as void
-    if m.top.libraryService = invalid
+' Likes live on the signed-in YouTube account, so the Library's "Liked videos" row matches YouTube.
+function GetVideoLikeProfile() as object
+    if m.top.profilesService = invalid
+        return invalid
+    end if
+    profile = m.top.profilesService.currentProfile
+    if profile = invalid or profile.type <> "youtube" or profile.authState <> ProfileContentAuthTokenUtils.ProfileAuthState.Authenticated
+        return invalid
+    end if
+    return profile
+end function
+
+function LoadVideoLikeStatus(videoId as string) as void
+    CancelVideoLikeStatusJob()
+    m.buttonRow.liked = false
+    profile = GetVideoLikeProfile()
+    if profile = invalid or videoId = ""
         return
     end if
-    video = LibraryStore.Video(m.top.content)
-    if video = invalid
-        return
-    end if
-    key = m.libraryProfileKey
-    data = LibraryStore.Read(key)
-    if data = invalid
-        return
-    end if
-    LibraryStore.UpdateItems(data.history, video, false)
-    if data.history.Count() > LibraryStore.HISTORY_LIMIT
-        data.history.Pop()
-    end if
-    if LibraryStore.Write(key, data)
-        m.top.libraryService.changed = true
+    m.videoLikeStatusJob = JobSystem.CreateCallback(OnVideoLikeStatusDone)
+    JobSystem.QueueJob(m.jobQueue, Jobs.VideoLikeJob, { videoId: videoId, profile: profile }, m.videoLikeStatusJob)
+end function
+
+function CancelVideoLikeStatusJob() as void
+    if m.videoLikeStatusJob <> invalid
+        JobSystem.UnobserveCallback(m.videoLikeStatusJob)
+        m.videoLikeStatusJob.cancel = true
+        m.videoLikeStatusJob = invalid
     end if
 end function
 
-function UpdateLibraryLike() as void
-    if m.top.libraryService = invalid
+function OnVideoLikeStatusDone(event as object) as void
+    callback = event.GetRoSGNode()
+    if m.videoLikeStatusJob = invalid or not m.videoLikeStatusJob.IsSameNode(callback)
         return
     end if
-    video = LibraryStore.Video(m.top.content)
-    if video = invalid
-        return
-    end if
-    data = LibraryStore.Read(m.libraryProfileKey)
-    if data = invalid
-        ShowLibraryWriteError()
-        return
-    end if
-    LibraryStore.UpdateItems(data.liked, video, true)
-    if WriteLibraryAction(data)
-        m.buttonRow.liked = LibraryStore.IndexOf(data.liked, video.videoId) >= 0
+    JobSystem.UnobserveCallback(callback)
+    m.videoLikeStatusJob = invalid
+    info = event.GetInfo()
+    if info.success and IsAssociativeArray(info.data)
+        m.buttonRow.liked = info.data.isLiked = true
     end if
 end function
 
-function WriteLibraryAction(data as object) as boolean
-    if not LibraryStore.Write(m.libraryProfileKey, data)
-        ShowLibraryWriteError()
-        return false
+function ToggleVideoLike() as void
+    if m.top.content = invalid or ValidString(m.top.content.videoId) = ""
+        return
     end if
-    m.top.libraryService.changed = true
-    return true
+    profile = GetVideoLikeProfile()
+    if profile = invalid
+        DialogUtils.ShowDialogEx({ title: Tr(Locale.Library.Like), message: Tr(Locale.Library.LikeRequiresYouTube) })
+        return
+    end if
+    ' Ignore presses while a like change is still being sent.
+    if m.videoLikeWriteJob <> invalid
+        return
+    end if
+    CancelVideoLikeStatusJob()
+    liked = not m.buttonRow.liked
+    m.buttonRow.liked = liked
+    m.videoLikeWriteVideoId = m.top.content.videoId
+    m.videoLikeWriteJob = JobSystem.CreateCallback(OnVideoLikeWriteDone)
+    JobSystem.QueueJob(m.jobQueue, Jobs.VideoLikeJob, { videoId: m.videoLikeWriteVideoId, profile: profile, setLiked: liked }, m.videoLikeWriteJob)
 end function
 
-function ShowLibraryWriteError() as void
-    DialogUtils.ShowDialogEx({ title: Tr(Locale.NavBar.Library), message: Tr(Locale.Library.ChangeFailed) })
+' Like writes are never cancelled, so a change still lands if the viewer moves on or closes the player.
+function OnVideoLikeWriteDone(event as object) as void
+    callback = event.GetRoSGNode()
+    if m.videoLikeWriteJob = invalid or not m.videoLikeWriteJob.IsSameNode(callback)
+        return
+    end if
+    JobSystem.UnobserveCallback(callback)
+    m.videoLikeWriteJob = invalid
+    info = event.GetInfo()
+    isCurrentVideo = m.top.content <> invalid and m.top.content.videoId = m.videoLikeWriteVideoId
+    if info.success
+        if m.top.libraryService <> invalid
+            m.top.libraryService.changed = true
+        end if
+    else if isCurrentVideo
+        m.buttonRow.liked = not m.buttonRow.liked
+        DialogUtils.ShowDialogEx({ title: Tr(Locale.Library.Like), message: Tr(Locale.Library.LikeFailed) })
+    end if
 end function
 
 function OpenPlayerComments() as void

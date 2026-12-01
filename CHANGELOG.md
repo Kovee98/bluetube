@@ -18,10 +18,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The video player buttons are now padded icons in a single centered row (captions, comments, play/pause, like, picture-in-picture).
+- Library now shows only your account: Watch history, Playlists, then Liked videos (YouTube profiles). Sign in to a profile to use it.
+- The player's Like button now likes and unlikes videos on your YouTube account and shows the video's current like state. It asks you to sign in to a YouTube profile when none is active.
 
 ### Removed
 
-- The player's Save to Watch later/playlist button. It only saved to this Roku and never synced to your YouTube account. Previously saved Watch later and playlist items still appear in Library.
+- The player's Save to Watch later/playlist button. It only saved to this Roku and never synced to your YouTube account.
+- Library items saved only on this Roku (local likes, Watch later, playlists, and history). They're cleared from the Roku on update.
 
 ## [0.48.9] - 2026-10-14
 

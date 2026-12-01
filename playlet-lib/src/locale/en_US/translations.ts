@@ -1465,32 +1465,20 @@
     <translation>Library</translation>
 </message>
 <message>
-    <source>Watch later</source>
-    <translation>Watch later</translation>
-</message>
-<message>
     <source>Liked videos</source>
     <translation>Liked videos</translation>
 </message>
 <message>
-    <source>Watch history on this Roku</source>
-    <translation>Watch history on this Roku</translation>
+    <source>Sign in to a YouTube or Invidious profile in Profiles to see your watch history and playlists. YouTube profiles also show liked videos.</source>
+    <translation>Sign in to a YouTube or Invidious profile in Profiles to see your watch history and playlists. YouTube profiles also show liked videos.</translation>
 </message>
 <message>
-    <source>Account watch history</source>
-    <translation>Account watch history</translation>
+    <source>Sign in to a YouTube profile in Profiles to like videos.</source>
+    <translation>Sign in to a YouTube profile in Profiles to like videos.</translation>
 </message>
 <message>
-    <source>Account playlists</source>
-    <translation>Account playlists</translation>
-</message>
-<message>
-    <source>Use Like while watching a video to start your Library.</source>
-    <translation>Use Like while watching a video to start your Library.</translation>
-</message>
-<message>
-    <source>Could not update your Library. Check available storage and try again.</source>
-    <translation>Could not update your Library. Check available storage and try again.</translation>
+    <source>Could not update your like on YouTube. Try again later.</source>
+    <translation>Could not update your like on YouTube. Try again later.</translation>
 </message>
 <message>
     <source>Like</source>

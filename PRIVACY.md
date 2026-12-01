@@ -8,10 +8,10 @@ Playlet does not show advertising, whether personalized or non personalized.
 
 Playlet may integrate with 3rd party telemetry services in order to capture anonymous diagnostics data. The only purpose of this data is to diagnose issues and improve the app.
 
-BlueTube's Library stores likes, Watch later, custom playlists, and recent watch
-history on the Roku, separately for each BlueTube profile and for guests. This
-local Library is not synced to YouTube or Invidious. Opening comments sends the
-video ID to the configured video backend.
+BlueTube's Library shows the signed-in account's watch history, playlists, and
+(for YouTube profiles) liked videos; it does not keep its own copy on the Roku.
+Pressing Like in the player likes or unlikes the video on the signed-in YouTube
+account. Opening comments sends the video ID to the configured video backend.
 
 ### Current telemetry implementation
 

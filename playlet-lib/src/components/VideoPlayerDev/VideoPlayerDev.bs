@@ -574,7 +574,7 @@ function ActivateButton(index as integer) as void
     else if index = PlayerCoordinatorLogic.PlayerButton.Comments
         OpenPlayerComments()
     else if index = PlayerCoordinatorLogic.PlayerButton.Like
-        UpdateLibraryLike()
+        ToggleVideoLike()
     else if index = PlayerCoordinatorLogic.PlayerButton.Minimize
         MinimizeReset()
         VideoQueueUtils.ToggleVideoPictureInPicture(m.videoQueue)
@@ -793,7 +793,6 @@ function OnVideoState(event as object) as void
             m.transport.OnReady()
             m.spinner.mode = SpinMode.Off
             LogInfo("first frame: ready=true, loading overlay off")
-            RememberLibraryVideo()
             SyncCaptions()
         end if
         ' reaching "playing" means any in-flight play-through seek has landed. Clear the settling flag before
@@ -1179,14 +1178,7 @@ function StartVideoContentJob(videoContentNode as object)
     end if
 
     m.top.content = videoContentNode
-    m.libraryProfileKey = LibraryStore.ProfileKey(m.top.profilesService)
-    m.buttonRow.liked = false
-    if m.top.libraryService <> invalid
-        data = LibraryStore.Read(m.libraryProfileKey)
-        if data <> invalid
-            m.buttonRow.liked = LibraryStore.IndexOf(data.liked, videoContentNode.videoId) >= 0
-        end if
-    end if
+    LoadVideoLikeStatus(ValidString(videoContentNode.videoId))
     m.top.content.ObserveField("title", FuncName(OnContentMetaChange))
     m.top.content.ObserveField("secondaryTitle", FuncName(OnContentMetaChange))
     UpdateOverlayMeta()
@@ -1606,6 +1598,8 @@ function OnClose() as void
         m.sponsorBlockSegmentsJob.cancel = true
         m.sponsorBlockSegmentsJob = invalid
     end if
+    ' A like change is left to finish sending; only the status read is dropped.
+    CancelVideoLikeStatusJob()
     if m.sponsorblock <> invalid
         m.sponsorblock.Dispose()
         m.sponsorblock = invalid

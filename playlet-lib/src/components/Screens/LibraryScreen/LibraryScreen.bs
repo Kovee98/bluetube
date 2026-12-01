@@ -1,8 +1,9 @@
 import "pkg:/components/ContentNode/ProfileContentAuthTokenUtils.types.bs"
 import "pkg:/components/Navigation/Navigation.bs"
-import "pkg:/components/Services/LibraryService/LibraryStore.bs"
 import "pkg:/source/utils/FocusManagement.bs"
+import "pkg:/source/utils/Locale.bs"
 import "pkg:/source/utils/RemoteKeys.bs"
+import "pkg:/source/utils/Types.bs"
 
 function Init()
     m.rowList = m.top.findNode("rowList")
@@ -41,35 +42,21 @@ function RefreshLibrary() as void
     end if
     m.dirty = false
     feeds = []
-    data = LibraryStore.Read(LibraryStore.ProfileKey(m.profilesService))
-    if data <> invalid
-        AddLocalFeed(feeds, Tr(Locale.Library.WatchLater), data.later)
-        AddLocalFeed(feeds, Tr(Locale.Library.LikedVideos), data.liked)
-        for each playlist in data.playlists
-            AddLocalFeed(feeds, playlist.title, playlist.videos)
-        end for
-        AddLocalFeed(feeds, Tr(Locale.Library.LocalHistory), data.history)
-    end if
     profile = m.profilesService.currentProfile
     if profile <> invalid and profile.authState = ProfileContentAuthTokenUtils.ProfileAuthState.Authenticated
-        AddAccountFeed(feeds, Tr(Locale.Library.AccountPlaylists), "inv_auth_playlists", "auth_playlists")
-        AddAccountFeed(feeds, Tr(Locale.Library.AccountHistory), "inv_auth_history", "watch_history")
+        AddAccountFeed(feeds, Tr(Locale.Feed.WatchHistory), "inv_auth_history", "watch_history")
+        AddAccountFeed(feeds, Tr(Locale.Feed.Playlists), "inv_auth_playlists", "auth_playlists")
+        ' Invidious accounts have no liked videos list.
+        if profile.type = "youtube"
+            AddAccountFeed(feeds, Tr(Locale.Library.LikedVideos), "inv_auth_liked_videos", "auth_liked_videos")
+        end if
     end if
     hasFeeds = feeds.Count() > 0
-    m.status.text = Tr(Locale.Library.Empty)
-    if data = invalid
-        m.status.text = Tr(Locale.Library.ChangeFailed)
-    end if
+    m.status.text = Tr(Locale.Library.SignInRequired)
     m.status.visible = not hasFeeds
     m.rowList.visible = hasFeeds
     m.top.focusable = hasFeeds
     m.rowList.feeds = feeds
-end function
-
-function AddLocalFeed(feeds as object, title as string, videos as object) as void
-    if videos.Count() > 0
-        feeds.Push({ title: title, localVideos: videos })
-    end if
 end function
 
 function AddAccountFeed(feeds as object, title as string, id as string, endpoint as string) as void

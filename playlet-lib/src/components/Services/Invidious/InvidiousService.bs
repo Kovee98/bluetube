@@ -475,6 +475,21 @@ namespace Invidious
             return result
         end function
 
+        function AuthPlaylistVideosHandler(context as object) as object
+            result = m.DefaultHandler(context)
+            if result = invalid or not IsArray(result.videos)
+                return invalid
+            end if
+
+            handled = {
+                items: result.videos
+            }
+            if not StringUtils.IsNullOrEmpty(result.continuation)
+                handled.continuation = result.continuation
+            end if
+            return handled
+        end function
+
         function ChannelVideosHandler(context as object) as object
             response = context.response
 

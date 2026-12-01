@@ -89,6 +89,14 @@ auth_playlists:
   authenticated: true
   paginationType: Continuation
 
+# "LL" is YouTube's Liked videos playlist; only the YouTube account backend serves it.
+auth_liked_videos:
+  title: Liked videos
+  url: /api/v1/auth/playlists/LL
+  authenticated: true
+  responseHandler: AuthPlaylistVideosHandler
+  paginationType: Continuation
+
 playlist:
   title: Playlist
   url: /api/v1/playlists/{plid}

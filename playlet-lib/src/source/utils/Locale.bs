@@ -232,13 +232,10 @@ namespace Locale
 
     @locale
     enum Library
-        WatchLater = "Watch later"
         LikedVideos = "Liked videos"
-        LocalHistory = "Watch history on this Roku"
-        AccountHistory = "Account watch history"
-        AccountPlaylists = "Account playlists"
-        Empty = "Use Like while watching a video to start your Library."
-        ChangeFailed = "Could not update your Library. Check available storage and try again."
+        SignInRequired = "Sign in to a YouTube or Invidious profile in Profiles to see your watch history and playlists. YouTube profiles also show liked videos."
+        LikeRequiresYouTube = "Sign in to a YouTube profile in Profiles to like videos."
+        LikeFailed = "Could not update your like on YouTube. Try again later."
         Like = "Like"
         Unlike = "Unlike"
         Comments = "Comments"

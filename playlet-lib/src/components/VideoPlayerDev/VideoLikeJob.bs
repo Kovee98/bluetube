@@ -1,0 +1,46 @@
+import "pkg:/components/ContentNode/ProfileContentAuthTokenUtils.bs"
+import "pkg:/components/Services/Innertube/InnertubeService.bs"
+import "pkg:/source/utils/Logging.bs"
+import "pkg:/source/utils/Types.bs"
+
+' Reads or changes the like on the signed-in YouTube account (input.setLiked absent = read only).
+@job("VideoLikeJob")
+function ExecuteJob() as void
+    input = JobGetInput()
+    videoId = input.videoId
+    profile = input.profile
+
+    if JobIsCancelled()
+        JobCancel()
+        return
+    end if
+
+    auth = ProfileContentAuthTokenUtils.EnsureFreshAccessToken(profile)
+    if auth.state <> ProfileContentAuthTokenUtils.AccessTokenState.Ok
+        JobError("No usable access token for likes: " + auth.state)
+        return
+    end if
+
+    options = {
+        cancellation: JobGetCancellation()
+        accessToken: auth.token
+        onBehalfOfUser: auth.activeIdentifyToken
+    }
+
+    if IsBool(input.setLiked)
+        result = InnertubeService.SetLike(videoId, input.setLiked, options)
+        if not result.success
+            JobError("Failed to update like: " + ToString(result.error))
+            return
+        end if
+        JobSuccessData({ isLiked: input.setLiked })
+        return
+    end if
+
+    result = InnertubeService.GetLikeStatus(videoId, options)
+    if result.error <> invalid
+        JobError("Failed to fetch like status: " + ToString(result.error))
+        return
+    end if
+    JobSuccessData({ isLiked: result.isLiked })
+end function
