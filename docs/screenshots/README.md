@@ -11,7 +11,7 @@ artwork included with the app.
 
 | Roku splash screen | Browser SponsorBlock settings |
 | --- | --- |
-| ![BlueTube Roku splash screen](../../playlet-app/src/images/splash-screen_fhd.jpg) | ![SponsorBlock skip settings](./bluetube-sponsorblock.png) |
+| ![BlueTube Roku splash screen](../../bluetube-app/src/images/splash-screen_fhd.jpg) | ![SponsorBlock skip settings](./bluetube-sponsorblock.png) |
 
 ## Roku (upstream Playlet)
 
@@ -41,7 +41,9 @@ The screenshots below show features inherited from Playlet in the original brand
 | ----------------------- | ------------------- |
 | ![Remote](./remote.jpg) | ![Info](./info.jpg) |
 
-## Browser companion (upstream Playlet)
+## Browser companion
+
+These use demo data.
 
 | Home                               | Search                                 | Settings                                   |
 | ---------------------------------- | -------------------------------------- | ------------------------------------------ |

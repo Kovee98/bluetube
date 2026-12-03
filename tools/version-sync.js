@@ -1,6 +1,6 @@
 // Description: Updates the version in the manifest files.
 // Reads the version from the root package.json and updates the manifest files,
-// as well as the package.json files in the playlet-app/playlet-lib/playlet-web folders.
+// as well as the package.json files in the bluetube-app/bluetube-lib/bluetube-web folders.
 
 const fs = require('fs');
 const path = require('path');
@@ -14,7 +14,7 @@ const packageJson = JSON.parse(packageJsonContent);
 const version = packageJson.version;
 const parsedVersion = semverParse(version);
 
-[path.join("playlet-app", "src", "manifest"), path.join("playlet-lib", "src", "manifest")].forEach(function (manifestPath) {
+[path.join("bluetube-app", "src", "manifest"), path.join("bluetube-lib", "src", "manifest")].forEach(function (manifestPath) {
     let appManifestContent = fs.readFileSync(manifestPath, { encoding: 'utf8', flag: 'r' });
 
     const majorPattern = /major_version=(\d+)/;
@@ -28,6 +28,6 @@ const parsedVersion = semverParse(version);
     fs.writeFileSync(manifestPath, appManifestContent);
 });
 
-[".", "playlet-app", "playlet-lib", "playlet-web"].forEach(function (packageFolder) {
+[".", "bluetube-app", "bluetube-lib", "bluetube-web"].forEach(function (packageFolder) {
     execSync(`npm version ${version} --allow-same-version --no-git-tag-version`, { cwd: packageFolder });
 });

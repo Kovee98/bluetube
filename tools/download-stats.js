@@ -18,7 +18,7 @@ function writeMarkDownFile(images) {
     const options = { timeZone: 'America/New_York' };
     const formattedDate = `${date.toLocaleString('en-US', options)} (Eastern Time)`;
 
-    let markdownContent = `# Playlet stats
+    let markdownContent = `# BlueTube stats
 
 This page was automatically generated on ${formattedDate}.
 

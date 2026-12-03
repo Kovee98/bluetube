@@ -1,0 +1,16 @@
+function ShowLoadingScreen()
+    loadingIndicator = m.global.loadingIndicator
+    ' Older app packages still render a loading message under the spinner.
+    if loadingIndicator.hasField("message")
+        loadingIndicator.message = ""
+    end if
+    loadingIndicator.visible = true
+end function
+
+function HideLoadingScreen()
+    loadingIndicator = m.global.loadingIndicator
+    loadingIndicator.visible = false
+    if loadingIndicator.hasField("message")
+        loadingIndicator.message = ""
+    end if
+end function

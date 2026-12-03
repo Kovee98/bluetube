@@ -1,0 +1,120 @@
+import "pkg:/components/Services/Innertube/Context.bs"
+import "pkg:/components/Services/Innertube/NodesParser.bs"
+import "pkg:/source/services/HttpClient.bs"
+import "pkg:/source/utils/ObjectUtils.bs"
+import "pkg:/source/utils/Types.bs"
+
+namespace Innertube
+
+    const WATCH_LATER_PLAYLIST_ID = "WL"
+    const LIKED_VIDEOS_PLAYLIST_ID = "LL"
+
+    function CreateAddToPlaylistOptionsRequest(videoId as string, options = invalid as object) as HttpClient.Request
+        deviceInfo = CreateObject("roDeviceInfo")
+
+        payload = {
+            "context": Innertube.CreateContext(Innertube.ClientType.Tv, deviceInfo, options)
+            "videoIds": [videoId]
+            "excludeWatchLater": false
+        }
+
+        request = HttpClient.Post("https://www.youtube.com/youtubei/v1/playlist/get_add_to_playlist?prettyPrint=false&alt=json").JsonBody(payload)
+        request.Headers(Innertube.CreateHeaders(Innertube.ClientType.Tv))
+
+        return request
+    end function
+
+    ' Returns [{ playlistId, title, containsVideo }] for the playlists the video can be saved to.
+    function ParseAddToPlaylistOptions(responseData as object) as object
+        renderers = []
+        CollectNodesByKey(responseData, "playlistAddToOptionRenderer", renderers, 0)
+
+        playlists = []
+        for each renderer in renderers
+            playlistId = renderer["playlistId"]
+            if not IsString(playlistId) or playlistId = ""
+                continue for
+            end if
+            playlists.Push({
+                "playlistId": playlistId
+                "title": ParseText(renderer["title"])
+                "containsVideo": ValidString(renderer["containsSelectedVideos"]) = "ALL"
+            })
+        end for
+        return playlists
+    end function
+
+    ' actions: ACTION_ADD_VIDEO, ACTION_REMOVE_VIDEO_BY_VIDEO_ID, ACTION_MOVE_VIDEO_AFTER/BEFORE
+    function CreateEditPlaylistRequest(playlistId as string, actions as object, options = invalid as object) as HttpClient.Request
+        deviceInfo = CreateObject("roDeviceInfo")
+
+        payload = {
+            "context": Innertube.CreateContext(Innertube.ClientType.Tv, deviceInfo, options)
+            "playlistId": playlistId
+            "actions": actions
+        }
+
+        request = HttpClient.Post("https://www.youtube.com/youtubei/v1/browse/edit_playlist?prettyPrint=false&alt=json").JsonBody(payload)
+        request.Headers(Innertube.CreateHeaders(Innertube.ClientType.Tv))
+
+        return request
+    end function
+
+    ' The TV "next" response for a video played from a playlist carries that entry's id
+    ' (playlistSetVideoId), which edit_playlist needs to reorder it. TV playlist pages don't expose it.
+    function CreatePlaylistSetVideoIdRequest(playlistId as string, videoId as string, options = invalid as object) as HttpClient.Request
+        deviceInfo = CreateObject("roDeviceInfo")
+
+        payload = {
+            "context": Innertube.CreateContext(Innertube.ClientType.Tv, deviceInfo, options)
+            "videoId": videoId
+            "playlistId": playlistId
+        }
+
+        request = HttpClient.Post("https://www.youtube.com/youtubei/v1/next?prettyPrint=false&alt=json").JsonBody(payload)
+        request.Headers(Innertube.CreateHeaders(Innertube.ClientType.Tv))
+
+        return request
+    end function
+
+    function ParsePlaylistSetVideoId(responseData as object, videoId as string) as string
+        watchEndpoint = ObjectUtils.Dig(responseData, ["currentVideoEndpoint", "watchEndpoint"])
+        if not IsAssociativeArray(watchEndpoint) or ValidString(watchEndpoint["videoId"]) <> videoId
+            return ""
+        end if
+        return ValidString(watchEndpoint["playlistSetVideoId"])
+    end function
+    function CollectNodesByKey(nodeData as dynamic, nodeKey as string, result as object, depth as integer) as void
+        if depth > 30
+            return
+        end if
+
+        if IsAssociativeArray(nodeData)
+            for each key in nodeData
+                value = nodeData[key]
+                if key = nodeKey and IsAssociativeArray(value)
+                    result.Push(value)
+                else if IsAssociativeArray(value) or IsArray(value)
+                    CollectNodesByKey(value, nodeKey, result, depth + 1)
+                end if
+            end for
+        else if IsArray(nodeData)
+            for each item in nodeData
+                CollectNodesByKey(item, nodeKey, result, depth + 1)
+            end for
+        end if
+    end function
+
+    ' Returns "" when the edit went through, otherwise an error description.
+    function ParseEditPlaylistError(responseData as object) as string
+        if not IsAssociativeArray(responseData)
+            return "Invalid response"
+        end if
+        status = responseData["status"]
+        if IsString(status) and status <> "STATUS_SUCCEEDED"
+            return status
+        end if
+        return ""
+    end function
+
+end namespace

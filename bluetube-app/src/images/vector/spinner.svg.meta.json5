@@ -1,0 +1,11 @@
+{
+  inputHash: '1caf1ca52fc5bf45d93f2bef7aa47715',
+  outputs: [
+    {
+      outputFilePath: 'images/spinner.png',
+      outputHash: '77e7ed42ffb17abe04115344771eaf4a',
+      width: 750,
+      height: 750,
+    },
+  ],
+}

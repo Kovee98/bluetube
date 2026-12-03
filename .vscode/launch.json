@@ -2,7 +2,7 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Playlet (dev)",
+            "name": "BlueTube (dev)",
             "type": "brightscript",
             "request": "launch",
             "envFile": "${workspaceFolder}/.env",
@@ -11,9 +11,9 @@
             "stopOnEntry": false,
             "enableDebuggerAutoRecovery": false,
             "stopDebuggerOnAppExit": false,
-            "rootDir": "${workspaceFolder}/build/playlet-app",
+            "rootDir": "${workspaceFolder}/build/bluetube-app",
             "sourceDirs": [
-                "${workspaceFolder}/playlet-app/src"
+                "${workspaceFolder}/bluetube-app/src"
             ],
             "files": [
                 "**"
@@ -21,9 +21,9 @@
             "componentLibrariesPort": 8086,
             "componentLibraries": [
                 {
-                    "rootDir": "${workspaceFolder}/build/playlet-lib",
+                    "rootDir": "${workspaceFolder}/build/bluetube-lib",
                     "sourceDirs": [
-                        "${workspaceFolder}/playlet-lib/src"
+                        "${workspaceFolder}/bluetube-lib/src"
                     ],
                     "outFile": "playlet-lib.zip",
                     "files": [
@@ -38,7 +38,7 @@
             "enableDebugProtocol": true
         },
         {
-            "name": "Playlet (prod)",
+            "name": "BlueTube (prod)",
             "type": "brightscript",
             "request": "launch",
             "envFile": "${workspaceFolder}/.env",
@@ -47,9 +47,9 @@
             "stopOnEntry": false,
             "enableDebuggerAutoRecovery": false,
             "stopDebuggerOnAppExit": false,
-            "rootDir": "${workspaceFolder}/build/playlet-app",
+            "rootDir": "${workspaceFolder}/build/bluetube-app",
             "sourceDirs": [
-                "${workspaceFolder}/playlet-app/src",
+                "${workspaceFolder}/bluetube-app/src",
             ],
             "files": [
                 "**",
@@ -57,16 +57,16 @@
             "preLaunchTask": "build-prod"
         },
         {
-            "name": "Playlet Web (Dev)",
+            "name": "BlueTube Web (Dev)",
             "command": "npm run dev:web",
             "request": "launch",
             "type": "node-terminal"
         },
         {
-            "name": "Playlet Web (Chrome)",
+            "name": "BlueTube Web (Chrome)",
             "type": "chrome",
             "request": "launch",
-            "webRoot": "${workspaceFolder}/playlet-web/src"
+            "webRoot": "${workspaceFolder}/bluetube-web/src"
         },
         {
             "name": "Bs Plugins (lib-debug)",
@@ -74,7 +74,7 @@
             "request": "launch",
             "type": "node",
             "args": "--log-level info --project bsconfig.tests.json --create-package --sourceMap=true --debug --test-mode --lintConfig ../config/bslint.jsonc",
-            "cwd": "${workspaceFolder}/playlet-lib",
+            "cwd": "${workspaceFolder}/bluetube-lib",
             "console": "integratedTerminal"
         },
         {
@@ -103,10 +103,10 @@
     ],
     "compounds": [
         {
-            "name": "Playlet Web (Debug)",
+            "name": "BlueTube Web (Debug)",
             "configurations": [
-                "Playlet Web (Dev)",
-                "Playlet Web (Chrome)"
+                "BlueTube Web (Dev)",
+                "BlueTube Web (Chrome)"
             ],
             "stopAll": true
         }

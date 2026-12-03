@@ -1,0 +1,6 @@
+{
+    "extends": "../config/bsconfig.tests.base.jsonc",
+    "rootDir": "src/",
+    "stagingDir": "../build/bluetube-lib-tests",
+    "outFile": "../build/bluetube-lib-tests.zip"
+}

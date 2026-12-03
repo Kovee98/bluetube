@@ -5,7 +5,7 @@ out/
 node_modules
 .env
 **/roku_modules/**
-playlet-lib/src/www
-playlet-app/src/lib/playlet-lib.zip
+bluetube-lib/src/www
+bluetube-app/src/lib/playlet-lib.zip
 release/
-playlet-web/stats.html
+bluetube-web/stats.html

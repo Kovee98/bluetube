@@ -1,0 +1,11 @@
+{
+  inputHash: '64b32f4e19b7104aa4b1050e1e22e73e',
+  outputs: [
+    {
+      outputFilePath: 'images/logo-fav.png',
+      outputHash: '67da088a1eba1b443aeee1e76007f3a3',
+      width: 100,
+      height: 100,
+    },
+  ],
+}

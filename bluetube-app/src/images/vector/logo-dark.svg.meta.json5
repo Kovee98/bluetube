@@ -1,0 +1,26 @@
+{
+  inputHash: '1a987213cf567e261857f33da654f9fc',
+  outputs: [
+    {
+      outputFilePath: 'images/splash-screen_fhd.jpg',
+      outputHash: '52a7c6a46858c1e3759fb226c098b4f5',
+      width: 1920,
+      height: 1080,
+      background: '#242424',
+    },
+    {
+      outputFilePath: 'images/splash-screen_hd.jpg',
+      outputHash: '0a59a4939bee914e226e3d9109e1d1bd',
+      width: 1280,
+      height: 720,
+      background: '#242424',
+    },
+    {
+      outputFilePath: 'images/splash-screen_sd.jpg',
+      outputHash: 'e7c09892c9e0fa4051149394cd84e85a',
+      width: 720,
+      height: 480,
+      background: '#242424',
+    },
+  ],
+}

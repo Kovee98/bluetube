@@ -34,7 +34,7 @@ jobs:
           ROKU_DEVPASSWORD: ${{ secrets.ROKU_DEVPASSWORD }}
           ROKU_DEV_TARGET_TELNET_PORT: ${{ secrets.ROKU_DEV_TARGET_TELNET_PORT }}
 
-      - name: Build Playlet for release
+      - name: Build BlueTube for release
         run: npm run build:release
         env:
           ROKU_DEV_TARGET: ${{ secrets.ROKU_DEV_TARGET }}
@@ -54,10 +54,10 @@ jobs:
       #     curl -sSL "https://devtools.web.roku.com/static-channel-analysis/sca-cmd.zip" -o sca-cmd.zip
       #     unzip sca-cmd.zip
 
-      # - name: Run Analysis on Playlet Lib
+      # - name: Run Analysis on BlueTube Lib
       #   run: ./sca-cmd/bin/sca-cmd ./release/playlet-lib.zip --exit error
 
-      # - name: Run Analysis on Playlet App
+      # - name: Run Analysis on BlueTube App
       #   run: ./sca-cmd/bin/sca-cmd ./release/playlet.zip --exit error
 
       - name: Delete Canary release

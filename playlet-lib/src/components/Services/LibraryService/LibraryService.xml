@@ -1,5 +1,0 @@
-<component name="LibraryService" extends="Node">
-    <interface>
-        <field id="changed" type="boolean" alwaysNotify="true" />
-    </interface>
-</component>

@@ -19,7 +19,7 @@ if (gitStatus.stdout !== '') {
 
 const gitCommitHash = shell.exec('git rev-parse --short HEAD').stdout.trim();
 
-[path.join("playlet-app", "src", "manifest"), path.join("playlet-lib", "src", "manifest")].forEach(function (manifestPath) {
+[path.join("bluetube-app", "src", "manifest"), path.join("bluetube-lib", "src", "manifest")].forEach(function (manifestPath) {
   let appManifestContent = fs.readFileSync(manifestPath, { encoding: 'utf8', flag: 'r' });
 
   const gitHashPattern = /git_commit_sha=(\w+)/;

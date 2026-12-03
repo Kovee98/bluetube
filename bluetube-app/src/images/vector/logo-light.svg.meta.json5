@@ -1,0 +1,26 @@
+{
+  inputHash: '72573ba9ac95bd48702695965a3f8aa9',
+  outputs: [
+    {
+      outputFilePath: 'images/channel-poster_fhd.png',
+      outputHash: '8f4acb86cfdeb0ad63ddb141dc8ed586',
+      width: 540,
+      height: 405,
+      background: '#EBEBEB',
+    },
+    {
+      outputFilePath: 'images/channel-poster_hd.png',
+      outputHash: '161fb26def425afdafd5bf8adc57cbff',
+      width: 290,
+      height: 218,
+      background: '#EBEBEB',
+    },
+    {
+      outputFilePath: 'images/channel-poster_sd.png',
+      outputHash: 'bbbe7d569a93a2b69724e8c2747d4906',
+      width: 246,
+      height: 140,
+      background: '#EBEBEB',
+    },
+  ],
+}

@@ -1,8 +1,8 @@
 <!-- markdownlint-disable MD033 MD041 -->
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="playlet-app/src/images/vector/logo-dark.svg"/>
-    <img src="playlet-app/src/images/vector/logo-light.svg" alt="BlueTube Logo" width="480"/>
+    <source media="(prefers-color-scheme: dark)" srcset="bluetube-app/src/images/vector/logo-dark.svg"/>
+    <img src="bluetube-app/src/images/vector/logo-light.svg" alt="BlueTube Logo" width="480"/>
   </picture>
   <br/><br/>
   <a href="https://github.com/Kovee98/bluetube/actions/workflows/release-assets.yml">
@@ -29,9 +29,13 @@ with YouTube or Google.
 - 📺 **Subscriptions**: a combined **All** feed or one channel at a time. Blue
   dots mark channels with unseen uploads, and video cards show resume progress
   when watch history is available.
-- 📚 **Library**: your account's watch history, playlists, and liked videos
-  (liked videos need a YouTube profile)
+- 📚 **Library**: your account's watch history, Watch later, playlists, and
+  liked videos (Watch later and liked videos need a YouTube profile)
 - 👍 **Like** videos from the player; likes are saved to your YouTube account
+- ⭐ Press **\*** on a video for options like **Save to Watch later** or **Save
+  to playlist**. In your own playlists and Watch later you can also remove
+  videos or reorder them with **Move video** (YouTube profiles). Hold **\*** to
+  open the queue.
 - 💬 Comments in the player
 - ⚔️ [SponsorBlock](https://sponsor.ajay.app/) integration to skip sponsored and
   other unwanted segments
@@ -61,7 +65,7 @@ The browser screenshots use demo data.
 
 | Splash screen | SponsorBlock settings in the browser companion |
 | --- | --- |
-| ![BlueTube splash screen with a blue play icon and wordmark](playlet-app/src/images/splash-screen_fhd.jpg) | ![SponsorBlock settings for enabling skips, notifications, and categories](docs/screenshots/bluetube-sponsorblock.png) |
+| ![BlueTube splash screen with a blue play icon and wordmark](bluetube-app/src/images/splash-screen_fhd.jpg) | ![SponsorBlock settings for enabling skips, notifications, and categories](docs/screenshots/bluetube-sponsorblock.png) |
 
 | Browse and search | Bookmarks and playlists |
 | --- | --- |

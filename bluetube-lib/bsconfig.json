@@ -1,0 +1,6 @@
+{
+    "extends": "../config/bsconfig.base.jsonc",
+    "rootDir": "src/",
+    "stagingDir": "../build/bluetube-lib",
+    "outFile": "../dist/playlet-lib.zip"
+}

@@ -1,4 +1,4 @@
-# Playlet Brighterscript Plugins
+# BlueTube Brighterscript Plugins
 
 - [Json5/Yaml support](#json5yaml-support)
 - [Manifest editing](#manifest-editing)
@@ -12,7 +12,7 @@
 - [Locale validation](#locale-validation)
 - [Protobuf Generator](#protobuf-generator)
 
-Playlet implements a few [Brighterscript Plugins](https://github.com/rokucommunity/brighterscript/blob/master/docs/plugins.md). The plugins inject themselves in the compilation process, allowing the modification of bs scripts, xml components, and even assets or the app manifest. Let's start with a simple one:
+BlueTube implements a few [Brighterscript Plugins](https://github.com/rokucommunity/brighterscript/blob/master/docs/plugins.md). The plugins inject themselves in the compilation process, allowing the modification of bs scripts, xml components, and even assets or the app manifest. Let's start with a simple one:
 
 <!-- markdownlint-disable MD024 -->
 
@@ -41,8 +41,8 @@ This plugin allows us to make modifications to the app manifest dynamically, mos
 A few reasons. For example:
 
 - If `--debug` flag is passed to the compiler, we want the `DEBUG` [compilation constant](https://developer.roku.com/en-ca/docs/references/brightscript/language/conditional-compilation.md) to be true
-- If `--test-mode` flag is passed, Turn `playlet-lib` into a standalone app instead of a component library, so we can run it as a standalone app for testing
-- Allows us to `DEBUG_HOST_IP_ADDRESS` with the local ip address of the debugging machine, so that `playlet-app` is able to find the `playlet-lib.zip` file that VSCode is serving during a debug session.
+- If `--test-mode` flag is passed, Turn `bluetube-lib` into a standalone app instead of a component library, so we can run it as a standalone app for testing
+- Allows us to `DEBUG_HOST_IP_ADDRESS` with the local ip address of the debugging machine, so that `bluetube-app` is able to find the `playlet-lib.zip` file that VSCode is serving during a debug session.
 
 ### How
 
@@ -232,7 +232,7 @@ This plugin allows us to "bind" different node references together. It's a simpl
 
 ### Why
 
-Consider a real (but simplified) example from Playlet Lib:
+Consider a real (but simplified) example from BlueTube Lib:
 
 ```xml
 <ApplicationInfo id="ApplicationInfo" />
@@ -394,7 +394,7 @@ Notice how the function has `@oninit`, which means it will be called in the `Ini
 
 When the `bindings` field is set, the node registers itself to a global array of nodes that need binding.
 
-Next, once all nodes are registered, we need to call a function called `AutoBindSceneGraph()`. This need to be called once from the root node's `Init()` (concretely, [here in MainScene.bs](https://github.com/iBicha/playlet/blob/bea7fb209b2bd42aff620d06b416cf1e45988190/playlet-lib/src/components/MainScene.bs#L17))
+Next, once all nodes are registered, we need to call a function called `AutoBindSceneGraph()`. This need to be called once from the root node's `Init()` (concretely, [here in MainScene.bs](https://github.com/Kovee98/bluetube/blob/bea7fb209b2bd42aff620d06b416cf1e45988190/playlet-lib/src/components/MainScene.bs#L17))
 
 `AutoBindSceneGraph()` will loop through all the nodes that require binding, and use the information we assigned to `m.top.bindings` of each node to populate all the needed references.
 
@@ -501,7 +501,7 @@ end function
 
 This is implemented to make it easy to identify where logs came from, and to generate log functions with the right number of parameters based on usage. This way we do not need all combination of functions (`LogError`, `LogWarn`, `LogInfo` and `LogDebug` multiplied by number of parameters, `LogError1`, `LogError2`, `LogError3`, and so on). Since brightscript does not support function templates or function overloading, it is either this method, or use optional parameters (but then we would have to check which parameter was passed, and which was is using the default value.) and end up with a log function with logs of if's else'es.
 
-To understand more about what's being generated, download `playlet-lib.zip` from [releases](https://github.com/iBicha/playlet/releases), extract, and inspect the file `source/utils/Logging.brs`. You will see it contains log functions in the form `LogVerbX`, that are generated based on usage.
+To understand more about what's being generated, download `playlet-lib.zip` from [releases](https://github.com/Kovee98/bluetube/releases), extract, and inspect the file `source/utils/Logging.brs`. You will see it contains log functions in the form `LogVerbX`, that are generated based on usage.
 
 To give credit where credit is due, some of the ideas here (like adding the source location to the log) came from [roku-log](https://github.com/georgejecook/roku-log)
 
@@ -568,5 +568,5 @@ These are needed for some functionality (e.g. Search filters in Innertube backen
 
 The plugin scans for `.proto` files, and parse them into plain objects using [protocol-buffers-schema](https://www.npmjs.com/package/protocol-buffers-schema)
 Then the right functions that get generated to serialize/deserialize types.
-Please note this generator is VERY bare bone: only features necessary for Playlet were implemented.
+Please note this generator is VERY bare bone: only features necessary for BlueTube were implemented.
 The generation can be improved as needed.

@@ -1,6 +1,6 @@
 name: Release assets
 
-# Publishing a GitHub release builds Playlet and attaches the packages to it:
+# Publishing a GitHub release builds BlueTube and attaches the packages to it:
 #   - playlet-lib.zip: the component library the installed app downloads from the latest release
 #   - playlet-app.zip: the app shell, for sideloading on a Roku in developer mode
 # The packages are unsigned, so no Roku device or signing secrets are needed.

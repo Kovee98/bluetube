@@ -1,0 +1,23 @@
+<svg role="img" aria-label="BlueTube"
+   width="100"
+   height="100"
+   viewBox="0 0 23.283333 23.283333"
+   version="1.1"
+   xmlns="http://www.w3.org/2000/svg"><g
+     transform="translate(-93.397917,-136.78958)"><g
+       transform="matrix(0.26458333,0,0,0.26458333,91.810417,135.20208)"><rect
+         x="6"
+         y="6"
+         width="88"
+         height="88"
+         rx="27"
+         fill="#3ea6ff" /></g><path
+       style="display:inline;fill:#ffffff;fill-opacity:1;fill-rule:nonzero;stroke:none;stroke-width:0.301536;stroke-linecap:square;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1;paint-order:normal"
+       d="m 97.037605,139.30387 c 0.04659,-0.06 0.206575,-0.2648 0.482124,-0.47355 0.274981,-0.20833 0.530822,-0.32073 0.614308,-0.36006 0.432242,-0.20511 0.913906,-0.33406 1.398359,-0.3698 a 0.50708791,0.50708791 90 0 0 -0.03015,-1.01372 c -0.601645,-0.003 -1.234294,0.0957 -1.822967,0.33664 -0.107081,0.0442 -0.471009,0.20472 -0.851504,0.49228 -0.393775,0.29759 -0.62584,0.59445 -0.696052,0.68489 a 0.57343168,0.57343168 90 0 0 0.905884,0.70332 z"
+       transform="matrix(0.86875202,-0.25443587,0.25443587,0.86875202,-22.700241,45.150796)" /><path
+       style="display:none;fill:#ffffff;fill-opacity:1;stroke:#ffffff;stroke-width:0.217108;stroke-linecap:square;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1;paint-order:normal"
+       d="m 170.68031,-1.8541001 a 0.32733682,0.32858965 0 0 1 -0.33485,0.3208627 0.32733682,0.32858965 0 0 1 -0.31965,-0.3361252 0.32733682,0.32858965 0 0 1 0.33484,-0.3208772 0.32733682,0.32858965 0 0 1 0.31966,0.3361114 l -0.32725,-0.00761 z"
+       transform="rotate(54.72943)" /><path
+       style="fill:#08253f;fill-opacity:1;stroke:none;stroke-width:0.2;stroke-linecap:square;stroke-linejoin:miter;stroke-dasharray:none;stroke-opacity:1;paint-order:normal"
+       d="m 107.69172,142.48977 c -0.37913,0 -3.98083,-6.23832 -3.79126,-6.56666 0.18956,-0.32833 7.39296,-0.32833 7.58252,0 0.18956,0.32834 -3.41213,6.56666 -3.79126,6.56666 z"
+       transform="matrix(1.0687973,0.61707023,-0.61707042,1.068797,75.076032,-65.635795)" /></g></svg>

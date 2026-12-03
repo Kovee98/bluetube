@@ -1,0 +1,142 @@
+import "pkg:/components/ContentNode/ProfileContentAuthTokenUtils.bs"
+import "pkg:/components/Services/Innertube/InnertubeService.bs"
+import "pkg:/source/utils/Logging.bs"
+import "pkg:/source/utils/Types.bs"
+
+' Reads or edits playlists (Watch later included) on the signed-in YouTube account.
+' input.action: "options" | "add" | "remove" | "move"
+@job("PlaylistEditJob")
+function ExecuteJob() as void
+    input = JobGetInput()
+
+    if JobIsCancelled()
+        JobCancel()
+        return
+    end if
+
+    auth = ProfileContentAuthTokenUtils.EnsureFreshAccessToken(input.profile)
+    if auth.state <> ProfileContentAuthTokenUtils.AccessTokenState.Ok
+        JobError("No usable access token for playlist edits: " + auth.state)
+        return
+    end if
+
+    options = {
+        cancellation: JobGetCancellation()
+        accessToken: auth.token
+        onBehalfOfUser: auth.activeIdentifyToken
+    }
+
+    action = ValidString(input.action)
+    if action = "options"
+        GetSaveOptions(input, options)
+    else if action = "add"
+        EditPlaylist(input.playlistId, [{
+            "action": "ACTION_ADD_VIDEO"
+            "addedVideoId": input.videoId
+        }], options)
+    else if action = "remove"
+        RemoveVideo(input, options)
+    else if action = "move"
+        MoveVideo(input, options)
+    else
+        JobError("Unknown playlist action: " + action)
+    end if
+end function
+
+' The add-to-playlist list holds exactly the account's own (editable) playlists, Watch later included.
+function GetSaveOptions(input as object, options as object) as void
+    result = InnertubeService.GetAddToPlaylistOptions(input.videoId, options)
+    if JobIsCancelled()
+        JobCancel()
+        return
+    end if
+    if result.error <> invalid
+        JobError("Failed to load playlists: " + ToString(result.error))
+        return
+    end if
+    JobSuccessData({ playlists: result.playlists })
+end function
+
+' Removing by video id is what the TV client does and works without the entry's setVideoId.
+function RemoveVideo(input as object, options as object) as void
+    EditPlaylist(input.playlistId, [{
+        "action": "ACTION_REMOVE_VIDEO_BY_VIDEO_ID"
+        "removedVideoId": input.videoId
+    }], options)
+end function
+
+' Moves are relative to a neighbouring entry: after the predecessor, or before the successor when
+' the video becomes first. Both need the entries' setVideoIds, resolved one video at a time.
+function MoveVideo(input as object, options as object) as void
+    playlistId = ValidString(input.playlistId)
+    predecessorVideoId = ValidString(input.predecessorVideoId)
+    successorVideoId = ValidString(input.successorVideoId)
+    if predecessorVideoId = "" and successorVideoId = ""
+        JobError("Missing the neighbouring video of the move")
+        return
+    end if
+
+    setVideoId = GetSetVideoId(playlistId, input.videoId, options)
+    if setVideoId = invalid
+        return
+    end if
+
+    if predecessorVideoId <> ""
+        predecessorSetVideoId = GetSetVideoId(playlistId, predecessorVideoId, options)
+        if predecessorSetVideoId = invalid
+            return
+        end if
+        action = {
+            "action": "ACTION_MOVE_VIDEO_AFTER"
+            "setVideoId": setVideoId
+            "movedSetVideoIdPredecessor": predecessorSetVideoId
+        }
+    else
+        successorSetVideoId = GetSetVideoId(playlistId, successorVideoId, options)
+        if successorSetVideoId = invalid
+            return
+        end if
+        action = {
+            "action": "ACTION_MOVE_VIDEO_BEFORE"
+            "setVideoId": setVideoId
+            "movedSetVideoIdSuccessor": successorSetVideoId
+        }
+    end if
+
+    EditPlaylist(playlistId, [action], options)
+end function
+
+' Returns invalid (after ending the job) when the entry can't be resolved.
+function GetSetVideoId(playlistId as string, videoId as string, options as object) as dynamic
+    result = InnertubeService.GetPlaylistSetVideoId(playlistId, videoId, options)
+    if JobIsCancelled()
+        JobCancel()
+        return invalid
+    end if
+    if result.error <> invalid
+        JobError("Failed to resolve the playlist entry of " + videoId + ": " + ToString(result.error))
+        return invalid
+    end if
+    if result.setVideoId = ""
+        JobError("Video " + videoId + " was not found in playlist " + playlistId)
+        return invalid
+    end if
+    return result.setVideoId
+end function
+function EditPlaylist(playlistId as dynamic, actions as object, options as object) as void
+    if ValidString(playlistId) = ""
+        JobError("Missing playlistId")
+        return
+    end if
+
+    result = InnertubeService.EditPlaylist(playlistId, actions, options)
+    if JobIsCancelled()
+        JobCancel()
+        return
+    end if
+    if not result.success
+        JobError("Failed to edit playlist: " + ToString(result.error))
+        return
+    end if
+    JobSuccessData({ playlistId: playlistId })
+end function

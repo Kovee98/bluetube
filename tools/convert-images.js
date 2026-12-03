@@ -41,7 +41,7 @@ const META_EXT = '.meta.json5';
 })();
 
 function generateWebFavicon() {
-    const png = readFileSync('playlet-lib/src/images/logo-fav.png');
+    const png = readFileSync('bluetube-lib/src/images/logo-fav.png');
     const header = Buffer.alloc(22);
     header.writeUInt16LE(1, 2); // ICO type
     header.writeUInt16LE(1, 4); // One PNG image
@@ -51,13 +51,13 @@ function generateWebFavicon() {
     header.writeUInt16LE(32, 12);
     header.writeUInt32LE(png.length, 14);
     header.writeUInt32LE(header.length, 18);
-    writeFileSync('playlet-web/public/favicon.ico.gz', gzipSync(Buffer.concat([header, png])));
+    writeFileSync('bluetube-web/public/favicon.ico.gz', gzipSync(Buffer.concat([header, png])));
 }
 
 function findSvgFiles() {
     return [
-        ...findSvgFilesForProject('playlet-app/src'),
-        ...findSvgFilesForProject('playlet-lib/src')
+        ...findSvgFilesForProject('bluetube-app/src'),
+        ...findSvgFilesForProject('bluetube-lib/src')
     ];
 }
 

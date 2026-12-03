@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Press the star (\*) button on a focused video for its options, including Save to Watch later and Save to playlist (adds to or removes from your YouTube playlists). Holding star still opens the queue.
+- Library has a Watch later row for YouTube profiles.
+- Reorder videos in your YouTube playlists and Watch later: choose Move video from the star menu, use Up/Down, then OK to save or Back to cancel. Move to top and Remove from playlist are also available.
+
 ### Fixed
 
 - Aligned the collapsed sidebar logo with the navigation icons and gave Library its own icon.

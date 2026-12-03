@@ -1,91 +1,109 @@
 # PRIVACY POLICY
 
-## Playlet
+_Last updated: December 3, 2026_
 
-Playlet, the Roku app, does not collect any user personal information whatsoever.
+This policy covers **BlueTube**, the Roku app, and its browser companion web app.
+BlueTube is an independent, open-source project based on
+[Playlet](https://github.com/iBicha/playlet). It is not affiliated with YouTube or Google.
 
-Playlet does not show advertising, whether personalized or non personalized.
+## Summary
 
-Playlet may integrate with 3rd party telemetry services in order to capture anonymous diagnostics data. The only purpose of this data is to diagnose issues and improve the app.
+- BlueTube does not collect, sell, or share personal information.
+- BlueTube does not show advertising, personalized or otherwise.
+- BlueTube does not send analytics, telemetry, or crash reports.
+- BlueTube talks to the third-party services described below only to find and
+  play the content you ask for. Those services receive your IP address with each
+  request, like any website you visit.
+
+## Data stored on your Roku
+
+BlueTube stores its settings, profiles, and the sign-in tokens for accounts you
+add (YouTube or Invidious) on your Roku device. This data stays on the device.
+You can remove it by logging out of a profile or uninstalling the app.
 
 BlueTube's Library shows the signed-in account's watch history, playlists, and
 (for YouTube profiles) liked videos; it does not keep its own copy on the Roku.
 Pressing Like in the player likes or unlikes the video on the signed-in YouTube
-account. Opening comments sends the video ID to the configured video backend.
+account. Saving, removing, or reordering playlist videos changes the playlist on
+the signed-in YouTube account. Opening comments sends the video ID to the
+configured video backend.
 
-### Current telemetry implementation
+## Browser companion and local network
 
-> This section tries to explain in more detail what data is collected and how it is used. Due to the granularity and details of the following explanation, it might be slightly out of date, but mostly represents the reality of the "Playlet may integrate with 3rd party telemetry services"
+While BlueTube is open, it runs a small web server on your Roku (port 8888) so
+you can use the browser companion, cast from your phone, and connect using the
+YouTube app ("Connect with Wi-Fi"/DIAL). This server is only reachable from your
+local network and does not send data to the developer.
 
-Currently, Playlet captures a bunch of errors through the [telemetry client code](https://github.com/iBicha/playlet/tree/f3c159218ac8e3eec08eb7b62cbd45ad6c451b99/playlet-lib/src/components/Telemetry).
-It's mostly OS info (version, device model, etc), app info, user country code, locale, error messages, and stack traces. Nothing more than necessary is captured to debug problems.
+When you send feedback from the companion's Info page, it opens a pre-filled
+GitHub issue in your browser with app, device, and settings details. Nothing is
+sent unless you submit that issue yourself, and you can edit it before you do.
 
-In addition to that, an anonymous user id (just a guid stable across app launches of Playlet) and a session id (generated on every launch) are collected.
+## Innertube (YouTube)
 
-The user id is used to understand how many people an error affects. Sometimes one issue is spread out evenly among users, sometimes it's a handful of users (or even just one) spamming the same errors. This helps investigate that aspect.
+When the built-in backend is in use, BlueTube requests content directly from
+YouTube's Innertube APIs. Only what is needed to browse and play the requested
+content is sent.
 
-The session id is used to understand how an error happened. By isolating a specific error to a session, it helps understand what led to said error.
+When a YouTube account is used in BlueTube, Innertube traffic is associated with
+that account. This is necessary for account features such as subscriptions,
+playlists, likes, and watch history. YouTube's handling of that data is governed
+by [Google's Privacy Policy](https://policies.google.com/privacy).
 
-This data is currently sent to a server, then forwarded to a self-hosted instance [Glitch-Tip](https://gitlab.com/glitchtip/glitchtip) which provides a simple dashboard showing how frequent errors are, and on which versions they occur.
+## Playback support server
 
-This data is anonymous. The data is not collected in a way that can be linked back to a real person, or a YouTube profile for example.
-The data is stored on a local hard drive, does not leave said hard drive, and accessed only by the currently single developer of Playlet, and frequently purged (because honestly I don't have the disk space).
-
-The data is used to investigate errors, like playback errors, feed load errors, login errors, and so on.
+To play some videos, BlueTube asks a support server operated by the Playlet
+project to decode YouTube's stream signatures. These requests contain the
+video's stream URLs (which include the video ID) and may include an anonymous
+playback token generated on the device. They do not contain your account
+credentials, and BlueTube does not use them to identify you.
 
 ## Invidious
 
-Playlet may request information from one or more [Invidious](https://invidious.io/)
-servers, depending on user configuration. With these requests, absolutely no
-user data is collected, and only the bare minimum and necessary information
-is sent, which is used to enable the viewing of content.
+BlueTube may request information from one or more [Invidious](https://invidious.io/)
+servers, depending on your configuration. Only the information needed to show
+the requested content is sent.
 
-Please note that some of the [Invidious](https://invidious.io/) servers used
-could be public instances hosted by volenteers. These instances are available
-at [api.invidious.io](https://api.invidious.io/).
-
-While invidious does no data collection by default, and it is in fact built to
-be privacy driven, but in theory, from a Playlet request it is possible to
-know the IP address of a user, the identifiers of watched video, and search
-keywords. In case the user has privacy concerns, they can host their own
-Invidious instance and use it from Playlet.
-
-## Innertube
-
-When the Playlet built-in backend is in use, instead of an Invidious instance,
-Playlet makes requests directly to Innertube instead of Invidious.
-
-Similar to Invidious requests, only the bare minimum and necessary information
-is sent, which is used to enable the viewing of content.
-
-Additionally, when a YouTube account is used in Playlet, Innertube traffic can
-become associated with the account, which further reduces user privacy. This
-is necessary to use features associated with YouTube accounts, such as
-subscriptions, playlists, and watch history.
+Some Invidious servers are public instances hosted by volunteers (listed at
+[api.invidious.io](https://api.invidious.io/)). Although Invidious is designed
+to be privacy friendly, the operator of an instance could see your IP address,
+the videos you watch, and your search terms. If that concerns you, you can host
+your own Invidious instance and use it from BlueTube.
 
 ## SponsorBlock
 
-Playlet may request information from a [SponsorBlock](https://github.com/ajayyy/SponsorBlock)
-server, in order to get sponsor sections for requested videos to watch.
-With these requests, absolutely no
-user data is collected, and only the bare minimum and necessary information
-is sent, which is used to enable the viewing of content.
+BlueTube may request information from a
+[SponsorBlock](https://github.com/ajayyy/SponsorBlock) server to find sponsored
+and other skippable segments of the videos you watch. BlueTube uses
+SponsorBlock's hashed lookups, so the exact video ID is not sent.
 
-Playlet uses hashing when requesting video metadata, which obfuscates
-the video id requested. This is a SponsorBlock privacy feature that protects
-user privacy.
+BlueTube may also send an anonymous "skipped" event to SponsorBlock when a
+segment is skipped. It carries no tracking information; it only lets
+contributors know their submissions are being used. You can turn SponsorBlock
+off in Settings.
 
-Additionally, Playlet may send a "skipped" event to SponsorBlock, to indicate
-that a section of a video has been skipped. This event does not have any
-tracking information attached to it, and it is anonymous. It is merely to
-indicate to contributors how much their contributions are being used in the wild.
+## Cast from phone (LeanBack / Lounge API)
 
-## LeanBack
+Casting from the YouTube app or with a "Link with TV" code is a convenience
+feature. While it is in use, the videos being watched, the queue, and the
+player state are routed through YouTube's servers.
 
-LeanBack, also known as Lounge API, also known as "cast from phone". Is a feature that Playlet implmements as a convenience to allow users to use a separate device to browse and cast videos.
-When this feature is used, all traffic related to the videos being watched, added to the queue, and the video player state is routed through YouTube servers.
+BlueTube limits what is shared: it randomizes the device ID, starts a fresh
+session on each launch, and only sends the fields the feature needs. BlueTube
+does not join a session until a device tries to connect over DIAL ("Connect with
+Wi-Fi") or you open the `Link with TV code` page.
 
-Playlet tries to preserve user privacy, to the best of its ability, by implementing several techniques, such as randomizing device id, using a fresh session on each start, and only providing necessary fields for the feature to function.
-Additionally, Playlet does not join a session/lounge, until a device is attempting to connect using DIAL (**DI**scovery **A**nd **L**aunch spec) also known as "Connect with Wi-Fi", or when a `Link with TV code` is generated, by visiting the appropriate settings page.
+If you do not want to use this feature, do not connect from the YouTube app or
+the browser companion, and do not open the `Link with TV code` page.
 
-If you have privacy concerns and do not wish to use this functionality, simply do not connect from a local network using the YouTube app or the browser, and do not visit the `Link with TV code` tab.
+## Children
+
+BlueTube is not directed at children under 13 and does not knowingly collect
+information from them.
+
+## Changes and contact
+
+Changes to this policy are published in this file in the
+[BlueTube repository](https://github.com/Kovee98/bluetube/blob/main/PRIVACY.md).
+Questions or requests can be sent by
+[opening an issue](https://github.com/Kovee98/bluetube/issues/new).

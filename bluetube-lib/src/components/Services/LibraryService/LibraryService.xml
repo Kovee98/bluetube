@@ -1,0 +1,18 @@
+<component name="LibraryService" extends="Node" includes="AutoBind,ContextMenuProvider">
+    <interface>
+        <field id="changed" type="boolean" alwaysNotify="true" />
+        <field id="appController" type="node" />
+        <field id="profilesService" type="node" />
+        <field id="notifications" type="node" />
+        <field id="jobQueue" type="node" />
+        <function name="CanEditPlaylists" />
+        <function name="IsEditablePlaylist" />
+        <function name="RefreshOwnedPlaylists" />
+        <function name="SaveToWatchLater" />
+        <function name="OpenSaveToPlaylist" />
+        <function name="TogglePlaylistVideo" />
+        <function name="RemoveFromPlaylist" />
+        <function name="MovePlaylistVideo" />
+        <function name="OpenWatchLater" />
+    </interface>
+</component>

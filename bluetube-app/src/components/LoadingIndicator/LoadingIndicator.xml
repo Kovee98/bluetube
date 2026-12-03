@@ -1,0 +1,14 @@
+<component name="LoadingIndicator" extends="Group">
+    <children>
+        <Rectangle
+            width="1280"
+            height="720"
+            color="#000000"
+            opacity="0.5">
+            <BusySpinner
+                id="busySpinner"
+                inheritParentOpacity="false"
+                spinInterval="1" />
+        </Rectangle>
+    </children>
+</component>

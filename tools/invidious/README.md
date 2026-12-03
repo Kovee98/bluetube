@@ -1,6 +1,6 @@
 # Invidious
 
-Just an Invidious docker-compose setup for quick testing with Playlet.
+Just an Invidious docker-compose setup for quick testing with BlueTube.
 Detailed instructions in <https://docs.invidious.io/installation/#docker-compose-method-production>
 
 To run:

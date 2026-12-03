@@ -11,11 +11,12 @@ play-button/wordmark SVGs live in the app's `src/images/vector`, the library's
 Run `npm run convert-images` after changing the Roku SVGs to regenerate the posters,
 splash screens, and library PNGs. The converter uses Chrome by default; set
 `PUPPETEER_EXECUTABLE_PATH` to an installed Chromium/Edge executable if necessary.
-The web favicon uses `playlet-web/public/favicon.svg`.
+The web favicon uses `bluetube-web/public/favicon.svg`.
 The Roku navigation shows the standalone icon when collapsed and only the full
 BlueTube logo/wordmark when expanded, so the two logo images never overlap.
 
-The GitHub repository is now `Kovee98/bluetube`. The npm packages, release filenames (`playlet-app.zip` and
+The GitHub repository is now `Kovee98/bluetube`, and the source folders are
+`bluetube-app`, `bluetube-lib`, and `bluetube-web`. The npm package names, release filenames (`playlet-app.zip` and
 `playlet-lib.zip`), `PlayletLib` component namespace, registry sections, API routes,
 and storage identifiers intentionally remain unchanged. Launch and update URLs use
 the new repository; saved release URLs for `Kovee98/playlet` and `iBicha/playlet`
@@ -28,7 +29,6 @@ Publish a release through the existing release-assets workflow. To update the Ro
 home-screen name, poster and splash, sideload the new **app ZIP** once; downloading
 only the new library cannot change the installed app manifest/artwork. Back up
 important settings first; replacing the development app can affect its stored data.
-Historical screenshots elsewhere in this documentation show upstream Playlet.
 
 ### Distribution options
 
@@ -43,15 +43,16 @@ Historical screenshots elsewhere in this documentation show upstream Playlet.
   run Roku's pre-certification checks, and submit for certification/review.
   Keep the signing key/password safe for future updates. The sideload ZIPs produced
   by our workflow are **not** signed Store submission packages.
+  See [PUBLISHING.md](./PUBLISHING.md) for the step-by-step checklist, listing copy,
+  and artwork.
 
 A Store listing avoids the single-development-app slot, but Roku may still remove
-apps that do not comply. Do not assume an unofficial YouTube client will be approved:
-content authorization, third-party service terms, name/logo rights, and the
-downloaded component-library architecture need review against Roku's current rules.
+apps that do not comply. Upstream Playlet was approved with the same architecture,
+but approval isn't guaranteed: content authorization, third-party service terms,
+and name/logo rights are reviewed against Roku's current rules.
 The AGPL license permits covered source reuse subject to its obligations; it does
 not grant YouTube content or trademark rights. Preserve upstream copyright/license
 notices and provide the corresponding source as required.
-No Store submission is performed by this rebrand.
 
 See Roku's [publishing guide](https://developer.roku.com/dev/docs/channel-publishing-guide),
 [packaging guide](https://developer.roku.com/dev/docs/packaging-channels), and
@@ -59,7 +60,7 @@ See Roku's [publishing guide](https://developer.roku.com/dev/docs/channel-publis
 
 ## Development reference
 
-This document contains various kinds of information related to Playlet development. It's a bit of a [brain dump](https://en.wiktionary.org/wiki/brain_dump) that I tried to keep structured.
+This document contains various kinds of information related to BlueTube development. It's a bit of a [brain dump](https://en.wiktionary.org/wiki/brain_dump) that I tried to keep structured.
 
 - [Environment setup](#environment-setup)
   - [Project setup](#project-setup)
@@ -71,9 +72,9 @@ This document contains various kinds of information related to Playlet developme
   - [BrighterScript](#brighterscript)
   - [BrighterScript Linter/Formatter](#brighterscript-linterformatter)
   - [BrighterScript Plugins](#brighterscript-plugins)
-- [Playlet App](#playlet-app)
-  - [Why separate between Playlet and Playlet Lib?](#why-separate-between-playlet-and-playlet-lib)
-- [Playlet Lib](#playlet-lib)
+- [BlueTube App](#bluetube-app)
+  - [Why separate between BlueTube and BlueTube Lib?](#why-separate-between-bluetube-and-bluetube-lib)
+- [BlueTube Lib](#bluetube-lib)
   - [WebServer](#webserver)
     - [Debug endpoints](#debug-endpoints)
   - [Releases from Github](#releases-from-github)
@@ -82,7 +83,7 @@ This document contains various kinds of information related to Playlet developme
   - [User preferences](#user-preferences)
   - [Home page layout](#home-page-layout)
 - [Testing](#testing)
-- [Playlet Web App](#playlet-web-app)
+- [BlueTube Web App](#bluetube-web-app)
   - [Svelte development](#svelte-development)
   - [Tailwind/Daisy UI](#tailwinddaisy-ui)
   - [API calls](#api-calls)
@@ -98,8 +99,8 @@ This document contains various kinds of information related to Playlet developme
 ### Project setup
 
 ```bash
-git clone https://github.com/iBicha/playlet.git
-cd playlet
+git clone https://github.com/Kovee98/bluetube.git
+cd bluetube
 npm install
 ```
 
@@ -119,7 +120,7 @@ Make sure to remember the password you set during this step, you will need it la
 
 Visual Studio Code is pretty much necessary for development.
 
-> apologies if this is not your favorite IDE. Please do [share](https://github.com/iBicha/playlet/issues/new?title=I%20don%27t%20like%20VS%20Code) if you feel this should not be a requirement.
+> apologies if this is not your favorite IDE. Please do [share](https://github.com/Kovee98/bluetube/issues/new?title=I%20don%27t%20like%20VS%20Code) if you feel this should not be a requirement.
 
 Once you have it installed, you probably want to install the recommened plugins for this project, such as [BrightScript Language extension for VSCode](https://marketplace.visualstudio.com/items?itemName=RokuCommunity.brightscript) and [Svelte for VS Code](https://marketplace.visualstudio.com/items?itemName=svelte.svelte-vscode)
 
@@ -132,7 +133,7 @@ ROKU_DEVPASSWORD=INSERT_PASSWORD_HERE
 
 Where `ROKU_DEV_TARGET` is the local ip address of your Roku device, and `ROKU_DEVPASSWORD` is the developer password from [Roku Developer mode](#roku-developer-mode).
 
-Now from VS Code, press the Play button with the target `Playlet (dev)` selected. This should build and run Playlet on your device in dev mode.
+Now from VS Code, press the Play button with the target `BlueTube (dev)` selected. This should build and run BlueTube on your device in dev mode.
 
 ## Tools
 
@@ -147,7 +148,7 @@ The [BrightScript Language extension for VSCode](https://marketplace.visualstudi
 - Roku Registry
   - Allows you to inspect the content of the [Registry](https://developer.roku.com/en-ca/docs/references/brightscript/components/roregistry.md)
 
-Playlet is configured to have all these features available when run in debug mode.
+BlueTube is configured to have all these features available when run in debug mode.
 
 ### RALE (Roku Advanced Layout Editor)
 
@@ -156,17 +157,17 @@ It's a standalone application that you can optionally install.
 
 It's sometimes useful when designing UI and inspecting values of nodes.
 
-Well, if you do happen to use it, Playlet is configured to connect to RALE.
+Well, if you do happen to use it, BlueTube is configured to connect to RALE.
 
 ### BrighterScript
 
-[BrighterScript](https://github.com/rokucommunity/brighterscript) is a community driven programming language that compiles to BrightScript and has [useful features](https://github.com/rokucommunity/BrighterScript/blob/master/docs/readme.md). Playlet uses BrighterScript features a lot across the code base, and even implements a few of BrighterScript plugins.
+[BrighterScript](https://github.com/rokucommunity/brighterscript) is a community driven programming language that compiles to BrightScript and has [useful features](https://github.com/rokucommunity/BrighterScript/blob/master/docs/readme.md). BlueTube uses BrighterScript features a lot across the code base, and even implements a few of BrighterScript plugins.
 
 ### BrighterScript Linter/Formatter
 
-Playlet uses [bslint](https://github.com/rokucommunity/bslint) and [brighterscript-formatter](https://github.com/rokucommunity/brighterscript-formatter).
+BlueTube uses [bslint](https://github.com/rokucommunity/bslint) and [brighterscript-formatter](https://github.com/rokucommunity/brighterscript-formatter).
 
-You can use these commands to lint/format Playlet code:
+You can use these commands to lint/format BlueTube code:
 
 ```bash
 npm run format
@@ -177,71 +178,71 @@ npm run lint:fix
 
 ### BrighterScript Plugins
 
-See [Playlet Brighterscript Plugins](./plugins.md)
+See [BlueTube Brighterscript Plugins](./plugins.md)
 
-## Playlet App
+## BlueTube App
 
-Playlet is split into two parts: `Playlet App` and `Playlet Lib`.
+BlueTube is split into two parts: `BlueTube App` and `BlueTube Lib`.
 
-`Playlet App` is a regular Roku app, that uses a [ComponentLibrary](https://developer.roku.com/en-ca/docs/references/scenegraph/control-nodes/componentlibrary.md) to load the rest of the app from [Playlet Lib](#playlet-lib).
+`BlueTube App` is a regular Roku app, that uses a [ComponentLibrary](https://developer.roku.com/en-ca/docs/references/scenegraph/control-nodes/componentlibrary.md) to load the rest of the app from [BlueTube Lib](#bluetube-lib).
 
-In a way, `Playlet App` is a thin loader, while most of the logic lives in [Playlet Lib](#playlet-lib).
+In a way, `BlueTube App` is a thin loader, while most of the logic lives in [BlueTube Lib](#bluetube-lib).
 
-`Playlet App` is responsible for a few things:
+`BlueTube App` is responsible for a few things:
 
-- Load `Playlet lib`
+- Load `BlueTube Lib`
   - By default, it tries to load the latest version from Github
-  - If that fails (for example, if Github was down), it fallsback to loading an embedded copy of Playlet Lib
-    - `if Github was down` -> yes, this has happened in the past, and it did not stop Playlet for working.
-  - In dev mode, it loads Playlet lib that's being served by [BrightScript Language Extension for VS Code](#brightscript-language-extension-for-vs-code)
-  - Once loaded, Playlet loads the `MainScene` from Playlet Lib
-- Pass Launch parameters and Input parameters to Playlet Lib
-- Show a loading screen and wait for Playlet Lib to hide it
+  - If that fails (for example, if Github was down), it fallsback to loading an embedded copy of BlueTube Lib
+    - `if Github was down` -> yes, this has happened in the past, and it did not stop the app from working.
+  - In dev mode, it loads BlueTube lib that's being served by [BrightScript Language Extension for VS Code](#brightscript-language-extension-for-vs-code)
+  - Once loaded, BlueTube loads the `MainScene` from BlueTube Lib
+- Pass Launch parameters and Input parameters to BlueTube Lib
+- Show a loading screen and wait for BlueTube Lib to hide it
 
 That's pretty much it.
 
-### Why separate between Playlet and Playlet Lib?
+### Why separate between BlueTube and BlueTube Lib?
 
 There are a few reasons we made this separation:
 
-- Playlet relies on [Invidious](https://github.com/iv-org/invidious). Invidious tries to keep up with YouTube making changes to their platform, but sometimes, a breaking change happens that requires Playlet to react quickly. Releasing through the Roku Channel store can take days, or a week. During this time, Playlet would be not functional, and that's not acceptable.
+- BlueTube relies on [Invidious](https://github.com/iv-org/invidious). Invidious tries to keep up with YouTube making changes to their platform, but sometimes, a breaking change happens that requires BlueTube to react quickly. Releasing through the Roku Channel store can take days, or a week. During this time, BlueTube would be not functional, and that's not acceptable.
 - The ability to roll back: Sometimes an app breaking bug gets released. Allowing users to choose a seperate version is a flexible way to keep things working. For example, it's possible to choose a different verrsion from the developer settings in the web app.
-- It is simply easier to release: Releasing Playlet Lib on Github, and everyone receives the latest version immediately, is very convenient and less of a hassle, than going through the Roku Channel store.
-  - I've had instances where I was trying to pass the certfication for Playlet to publish it. One of the criterias is to pass a some automated tests. But the tests were failing because their system could not connect to their Roku test devices (connection keeps timing out). My only option was to keep trying over and over until it worked.
-  - It might sound that Playlet Lib is just a workaround for the Roku Channel release process. But phrased differently, Roku Channel release process is not good enough of what we need for Playlet.
-- Canary builds: The latest version of Playlet can be tested as soon as it lands in the main branch. This is a great way to test newer features in production, without affecting the stability of the released version. Roku has the concept of "beta" channels, but they are more cumbersome.
-- Enable forks. If for some reason someone wanted to use a fork of Playlet (for example, another folk had other features or bug fixes that this repo doesn't), they don't need to publish a complete new app. The url to load playlet is configurable, and can be changed through a simple web api. Allowing and enabling forks is what makes FOSS thrive.
+- It is simply easier to release: Releasing BlueTube Lib on Github, and everyone receives the latest version immediately, is very convenient and less of a hassle, than going through the Roku Channel store.
+  - I've had instances where I was trying to pass the certfication for Playlet (the upstream app) to publish it. One of the criterias is to pass a some automated tests. But the tests were failing because their system could not connect to their Roku test devices (connection keeps timing out). My only option was to keep trying over and over until it worked.
+  - It might sound that BlueTube Lib is just a workaround for the Roku Channel release process. But phrased differently, Roku Channel release process is not good enough of what we need for BlueTube.
+- Canary builds: The latest version of BlueTube can be tested as soon as it lands in the main branch. This is a great way to test newer features in production, without affecting the stability of the released version. Roku has the concept of "beta" channels, but they are more cumbersome.
+- Enable forks. If for some reason someone wanted to use a fork of BlueTube (for example, another folk had other features or bug fixes that this repo doesn't), they don't need to publish a complete new app. The url to load playlet is configurable, and can be changed through a simple web api. Allowing and enabling forks is what makes FOSS thrive.
 
-## Playlet Lib
+## BlueTube Lib
 
-`Playlet Lib` is a [ComponentLibrary](https://developer.roku.com/en-ca/docs/references/scenegraph/control-nodes/componentlibrary.md) that gets loaded by [Playlet App](#playlet-app). It containes pretty much all the logic needed to run the app.
+`BlueTube Lib` is a [ComponentLibrary](https://developer.roku.com/en-ca/docs/references/scenegraph/control-nodes/componentlibrary.md) that gets loaded by [BlueTube App](#bluetube-app). It containes pretty much all the logic needed to run the app.
 
 ### WebServer
 
-Playlet lib comes equipped with a web server that runs on port 8888 when the app starts. This server enables:
+BlueTube lib comes equipped with a web server that runs on port 8888 when the app starts. This server enables:
 
-- The communication between Playlet and [Playlet Web App](#playlet-web-app)
+- The communication between BlueTube and [BlueTube Web App](#bluetube-web-app)
   - Through http calls, and even through web sockets for real time events
   - Allows remotely casting videos, change preferences, etc.
 - Authentication using Invidious
 
 The web server runs on a continuously running [Task](https://developer.roku.com/en-ca/docs/references/scenegraph/control-nodes/task.md) and uses a middeware system to manage routes, serve static files, [CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS), and more.
 
-Please note: while we would like to keep the API stable as much as possible, Playlet can't reasonbly maintain multiple versions of the API like traditional web apis, because it adds complexity and maintainablity burden on an app the runs in constrained environment. In short, we'll try not to break the API, but we might from time to time.
+Please note: while we would like to keep the API stable as much as possible, BlueTube can't reasonbly maintain multiple versions of the API like traditional web apis, because it adds complexity and maintainablity burden on an app the runs in constrained environment. In short, we'll try not to break the API, but we might from time to time.
 
 #### Debug endpoints
 
 Additionally, the web server exposes Web APIs in debug mode to help with debugging. To name a few examples:
 
-- `/debug/pkg` to inspect files under Playlet App
-- `/debug/libpkg` to inspect files under Playlet Lib
+- `/debug/pkg` to inspect files under BlueTube App
+- `/debug/libpkg` to inspect files under BlueTube Lib
 - `/debug/tmp` and `/debug/cachefs` to inspect files in temporary and cache
 
 These are useful to see if the files and caching are working as expected.
 
 ### Releases from Github
 
-Since Component Libraries are simply zip/squashfs files hosted at some HTTPS endpoint, GitHub releases are used to host and deliver Playlet Lib to users. This fork loads `https://github.com/Kovee98/bluetube/releases/latest/download/playlet-lib.squashfs.pkg` by default, then tries `playlet-lib.zip` from the same release before falling back to the embedded library.
+Since Component Libraries are simply zip/squashfs files hosted at some HTTPS endpoint, GitHub releases are used to host and deliver BlueTube Lib to users. This fork loads `https://github.com/Kovee98/bluetube/releases/latest/download/playlet-lib.squashfs.pkg` by default, then tries `playlet-lib.zip` from the same release before falling back to the embedded library.
 Squashfs files are faster to load, but they require signing. Zip files can be used without signing if they are served from an HTTPS endpoint.
 
 The update checker and web library-version picker also use `Kovee98/bluetube`.
@@ -261,38 +262,38 @@ not GitHub releases. Rebuild and redeploy the app shell to change its default UR
 
 ### Dev library hosted by VS Code Extension
 
-When in debug mode, Playlet lib is packaged and served locally on port 8086, and Playlet app would use it instead of the Playlet lib from Github. This is an important detail, because once you stop debugging in VS Code, the dev app on your Roku TV won't function anymore, with an error:
+When in debug mode, BlueTube lib is packaged and served locally on port 8086, and BlueTube app would use it instead of the BlueTube lib from Github. This is an important detail, because once you stop debugging in VS Code, the dev app on your Roku TV won't function anymore, with an error:
 
-> Could not load Playlet component library from any of the following urls:
+> Could not load BlueTube component library from any of the following urls:
 >
 > - \[debug\] http://192.168.1.x:8086/playlet-lib.zip <!-- markdownlint-disable-line -->
->   Please restart Playlet.
->   If the problem persist, contact Playlet authors.
+>   Please restart BlueTube.
+>   If the problem persist, contact BlueTube authors.
 
 ### Feature flags
 
-Playlet uses [bs_const](https://developer.roku.com/en-ca/docs/references/brightscript/language/conditional-compilation.md#manifest-constant) to define feature flags. The flags are usually for features that introduce a downside, or require further refinement.
+BlueTube uses [bs_const](https://developer.roku.com/en-ca/docs/references/brightscript/language/conditional-compilation.md#manifest-constant) to define feature flags. The flags are usually for features that introduce a downside, or require further refinement.
 
 ### User preferences
 
-Playlet uses a json file that lists user preferences. It should be under [playlet-lib/src/config/preferences.json5](/playlet-lib/src/config/preferences.json5)
+BlueTube uses a json file that lists user preferences. It should be under [bluetube-lib/src/config/preferences.json5](/bluetube-lib/src/config/preferences.json5)
 This file defines the kind of preferences that users can change, such as autoplay, preferred quality, and so on.
 
-This file is parsed at runtime and UI for the settings is generated. The same mechanism is used for Playlet and the Web App.
+This file is parsed at runtime and UI for the settings is generated. The same mechanism is used for BlueTube and the Web App.
 
 Additionally, the web server exposes the settings under `/api/preferences`, which can enable importing/exporting user preferences.
 
 ### Home page layout
 
-When Playlet starts, it shows a video feed on the screen. Subscription, Trending videos, and so on.
+When BlueTube starts, it shows a video feed on the screen. Subscription, Trending videos, and so on.
 
-The layout is defined under [playlet-lib/src/config/default_home_layout.yaml](/playlet-lib/src/config/default_home_layout.yaml).
+The layout is defined under [bluetube-lib/src/config/default_home_layout.yaml](/bluetube-lib/src/config/default_home_layout.yaml).
 
 This could allow users to define custom layouts, so they can see what they find relevant in the home page. This can include Subscription, Trending, Popular videos, Search per keywords, or Playlists.
 
 Additionally each feed has information on how it is fetched. For now, only Invidious can be data source, but other systems should be configured in the same way.
 
-Invidious API definitions are defined under [playlet-lib/src/config/invidious_video_api.yaml](/playlet-lib/src/config/invidious_video_api.yaml), and Playlet parses these at runtime and make the right API calls to fetch the data.
+Invidious API definitions are defined under [bluetube-lib/src/config/invidious_video_api.yaml](/bluetube-lib/src/config/invidious_video_api.yaml), and BlueTube parses these at runtime and make the right API calls to fetch the data.
 
 Finally, this layout system is what allows both the BrightScript app and the Web app to display the same homepage.
 
@@ -359,12 +360,12 @@ the dedicated tab remains available.
 
 ## Testing
 
-Playlet uses [Rooibos](https://github.com/georgejecook/rooibos) for testing.
+BlueTube uses [Rooibos](https://github.com/georgejecook/rooibos) for testing.
 
 Files following the pattern `*.spec.bs` are considered test files and are only included in test builds.
 Additionally, sometimes tests require additional setup (creating test components with multiple files). In this case, they can all be placed in a folder named `tests`. Any `tests` folder will only be included in test builds.
 
-Running the tests for both `playlet-app` and `playlet-lib` can be done with a single command:
+Running the tests for both `bluetube-app` and `bluetube-lib` can be done with a single command:
 
 ```bash
 npm run test
@@ -374,44 +375,44 @@ Which will build the test app, deploy, run tests and parse the output for result
 
 Tests do not cover a lot right now, but at least there's a testing setup in place.
 
-## Playlet Web App
+## BlueTube Web App
 
-Playlet comes with a web app built with [Svelte](https://svelte.dev/). The web app can be used to browse videos, search, cast videos to TV, and even change preferences.
+BlueTube comes with a web app built with [Svelte](https://svelte.dev/). The web app can be used to browse videos, search, cast videos to TV, and even change preferences.
 
-The web app gets served using the Playlet web server. It also interacts with the web APIs from the web server.
-It's important to note that if Playlet is not ON (on your Roku device) or the TV is in screen saver mode, then the web app can't be used.
+The web app gets served using the BlueTube web server. It also interacts with the web APIs from the web server.
+It's important to note that if BlueTube is not ON (on your Roku device) or the TV is in screen saver mode, then the web app can't be used.
 
-When Playlet gets built, several steps happen:
+When BlueTube gets built, several steps happen:
 
-1. The web app gets kicked off first. The web app artifacts gets written to `playlet-lib/src/www`
-1. Playlet lib gets built second. As part of the build pipeline, a copy of `playlet-lib.zip` is made under `playlet-app/src/lib/playlet-lib.zip`
-1. Finally, Playlet app is built.
+1. The web app gets kicked off first. The web app artifacts gets written to `bluetube-lib/src/www`
+1. BlueTube lib gets built second. As part of the build pipeline, a copy of `playlet-lib.zip` is made under `bluetube-app/src/lib/playlet-lib.zip`
+1. Finally, BlueTube app is built.
 
 ### Svelte development
 
 The web app uses [Svelte](https://svelte.dev/), [Vite](https://vitejs.dev/) and [Typescript](https://www.typescriptlang.org/) primarily. It currently does not use [SvelteKit](https://kit.svelte.dev/), since it doesn't need some of the more advanced features that SvelteKit offers, such as routing or server-side rendering (SSR)
 
-Since modifying the web app code requires building all three projects (Playlet, Playlet lib, and Playlet web app) this makes the iteration speed very slow, and we lose the benefits of web development, such as hot reloads.
+Since modifying the web app code requires building all three projects (BlueTube, BlueTube lib, and BlueTube web app) this makes the iteration speed very slow, and we lose the benefits of web development, such as hot reloads.
 
 For that reason, the recommended iteration when working on the web app is:
 
-1. Start `Playlet (dev)` (by selecting `Playlet (dev)` and pressing Play in VS Code)
-1. Once Playlet starts, switch to `Playlet Web (dev)` and press play. Do not stop `Playlet (dev)`
+1. Start `BlueTube (dev)` (by selecting `BlueTube (dev)` and pressing Play in VS Code)
+1. Once BlueTube starts, switch to `BlueTube Web (dev)` and press play. Do not stop `BlueTube (dev)`
 1. The web app should start in the browser
 
 You will notice that the browser tab that just opened shows an url like `http://192.168.1.X:5173/?host=192.168.1.Y:8888`
 
-This is because the web app will be served from Vite, while API calls to the Playlet will be done to the Playlet lib webserver.
+This is because the web app will be served from Vite, while API calls to the BlueTube will be done to the BlueTube lib webserver.
 
-For debugging, choose the compound target `Playlet Web (Debug)`.
+For debugging, choose the compound target `BlueTube Web (Debug)`.
 
 ### Tailwind/Daisy UI
 
-The Playlet web app uses [Tailwind CSS](https://tailwindcss.com/) as its base styling library. Additionally, it uses [DaisyUI](https://daisyui.com/) as it offers a versatile set of components, and has built-in supports for themes.
+The BlueTube web app uses [Tailwind CSS](https://tailwindcss.com/) as its base styling library. Additionally, it uses [DaisyUI](https://daisyui.com/) as it offers a versatile set of components, and has built-in supports for themes.
 
 ### API calls
 
-The Playlet web app communicates with the Playlet Roku app using web APIs. The web app also uses Invidious apis documented at [https://docs.invidious.io/api](https://docs.invidious.io/api)
+The BlueTube web app communicates with the BlueTube Roku app using web APIs. The web app also uses Invidious apis documented at [https://docs.invidious.io/api](https://docs.invidious.io/api)
 
 #### API calls (proxy authenticated)
 
@@ -429,13 +430,13 @@ For API calls that don't require authentication, the web app fetches data from I
 
 The developer settings are found at the buttom of the settings page.
 
-One setting that is only available in the web app is `Playlet Library version`. It allows you to point to a different Github release other than the default `latest`.
+One setting that is only available in the web app is `BlueTube Library version`. It allows you to point to a different Github release other than the default `latest`.
 
 This is mostly useful to QA the `canary` release (see [Canary release](https://en.wikipedia.org/wiki/Feature_toggle#Canary_release)) in a "production" setting before making it available to all users as the official "latest" version.
 
 #### In case of a softlock
 
-If the dev menu is used to load a custom Playlet lib url, but you couldn't revert back:
+If the dev menu is used to load a custom BlueTube lib url, but you couldn't revert back:
 
 ```bash
 curl -d '' "http://$ROKU_DEV_TARGET:8060/launch/693751?clearPlayletLibUrls=true"
@@ -453,7 +454,7 @@ curl -d '' "http://$ROKU_DEV_TARGET:8060/launch/693751?clearRegistry=true"
 
 On pull requests, a Github action will run `lint:fix` and `format:fix` and push changes to the PR branch, to keep things tidy.
 
-When merged to main branch, a Github action will build Playlet, run static analysis using Roku's [Static Channel Analysis tool](https://devtools.web.roku.com/#static-channel-analysis-tool), and release a new version tagged `canary`, with the build artifacts attached, and changelog included.
+When merged to main branch, a Github action will build BlueTube, run static analysis using Roku's [Static Channel Analysis tool](https://devtools.web.roku.com/#static-channel-analysis-tool), and release a new version tagged `canary`, with the build artifacts attached, and changelog included.
 
 Existing `canary` release will be removed before creating a new one.
 
@@ -470,7 +471,7 @@ produced; the app falls back to `playlet-lib.zip` automatically.
 
 To release: push your commits, then create a release with a new tag such as `v0.49.0`.
 Don't mark it as a pre-release: `/releases/latest` (used by the app) skips pre-releases.
-Assets appear a few minutes later, and Playlet picks up the new library the next time it starts.
+Assets appear a few minutes later, and BlueTube picks up the new library the next time it starts.
 Sideload `playlet-app.zip` only when the app shell itself changed. To rebuild the assets
 of an existing release, run the workflow manually from the Actions tab with its tag.
 
