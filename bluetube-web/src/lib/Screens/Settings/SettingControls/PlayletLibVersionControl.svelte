@@ -23,6 +23,14 @@
     );
   }
 
+  // Releases from before the rename only have playlet-lib.* assets.
+  const LIB_ASSET_NAMES = [
+    "bluetube-lib.zip",
+    "bluetube-lib.squashfs.pkg",
+    "playlet-lib.zip",
+    "playlet-lib.squashfs.pkg",
+  ];
+
   onMount(async () => {
     releases = await fetchReleaseTags();
     setCurrentlyUsedRelease();
@@ -48,10 +56,11 @@
     for (let i = 0; i < releases.length; i++) {
       const release = releases[i].name;
       if (
-        libUrl ===
-          `https://github.com/Kovee98/bluetube/releases/download/${release}/playlet-lib.zip` ||
-        libUrl ===
-          `https://github.com/Kovee98/bluetube/releases/download/${release}/playlet-lib.squashfs.pkg`
+        LIB_ASSET_NAMES.some(
+          (asset) =>
+            libUrl ===
+            `https://github.com/Kovee98/bluetube/releases/download/${release}/${asset}`
+        )
       ) {
         selectedRelease = release;
         break;
@@ -79,10 +88,8 @@
         return {
           name: release.tag_name,
           enabled:
-            release.assets.filter(
-              (asset) =>
-                asset.name === "playlet-lib.zip" ||
-                asset.name === "playlet-lib.squashfs.pkg"
+            release.assets.filter((asset) =>
+              LIB_ASSET_NAMES.includes(asset.name)
             ).length > 0,
         };
       });
@@ -141,7 +148,7 @@
   <div class="text-lg">{$translate("BlueTube Library version")}</div>
   <div class="text-xs text-gray-500">
     {$translate(
-      "The version of BlueTube Lib to use. These correspond to tagged releases on Github. Releases that do not have a playlet-lib.zip file are disabled."
+      "The version of BlueTube Lib to use. These correspond to tagged releases on Github. Releases that do not have a bluetube-lib.zip file are disabled."
     )}
   </div>
 

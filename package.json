@@ -70,6 +70,7 @@
         "version-sync": "node tools/version-sync.js",
         "manifest-git-hash": "node tools/update-manifest-git-hash.js",
         "screenshot": "node tools/screenshot.js",
+        "screenshots:roku": "node tools/capture-roku-screenshots.js",
         "convert-images": "node tools/convert-images.js",
         "update-rale-component": "cd tools/RALE && rm TrackerTask.xml && curl -o TrackerTask.zip https://devtools.web.roku.com/roku-advanced-layout-editor/app/TrackerTask.zip && unzip TrackerTask.zip && rm TrackerTask.zip",
         "postinstall": "cd bluetube-lib && npm install && cd ../bluetube-app && npm install && cd ../playground && npm install && cd ../bluetube-web && npm install",

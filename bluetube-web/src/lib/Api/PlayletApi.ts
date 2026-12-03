@@ -222,28 +222,44 @@ export class PlayletApi {
     }
 
     static migratePlayletLibUrl(link: string): string {
-        return link.replace(
-            /^https:\/\/github\.com\/(?:iBicha|Kovee98)\/playlet\/releases\//i,
-            "https://github.com/Kovee98/bluetube/releases/"
-        );
+        return link
+            .replace(
+                /^https:\/\/github\.com\/(?:iBicha|Kovee98)\/playlet\/releases\//i,
+                "https://github.com/Kovee98/bluetube/releases/"
+            )
+            // Moving releases (latest, canary) now publish bluetube-lib.*; tagged releases keep their asset name.
+            .replace(
+                /^(https:\/\/github\.com\/Kovee98\/bluetube\/releases\/(?:latest\/download|download\/canary)\/)playlet-lib\.(zip|squashfs\.pkg)$/i,
+                "$1bluetube-lib.$2"
+            );
     }
 
     static playletLibUrlsForTag(tag: string) {
         const urls = [{
-            link: `https://github.com/Kovee98/bluetube/releases/download/${tag}/playlet-lib.squashfs.pkg`,
+            link: `https://github.com/Kovee98/bluetube/releases/download/${tag}/bluetube-lib.squashfs.pkg`,
             type: 'custom'
         }, {
-            link: `https://github.com/Kovee98/bluetube/releases/download/${tag}/playlet-lib.zip`,
+            link: `https://github.com/Kovee98/bluetube/releases/download/${tag}/bluetube-lib.zip`,
             type: 'custom'
         }]
+        // Releases from before the rename only have playlet-lib.* assets.
+        if (tag !== "canary") {
+            urls.push({
+                link: `https://github.com/Kovee98/bluetube/releases/download/${tag}/playlet-lib.squashfs.pkg`,
+                type: 'custom'
+            }, {
+                link: `https://github.com/Kovee98/bluetube/releases/download/${tag}/playlet-lib.zip`,
+                type: 'custom'
+            })
+        }
         // When an official release is out, it replaces the current canary release.
         // To avoid the "not found" error, we fallback to the default "latest" release.
         if (tag === "canary") {
             urls.push({
-                link: `https://github.com/Kovee98/bluetube/releases/latest/download/playlet-lib.squashfs.pkg`,
+                link: `https://github.com/Kovee98/bluetube/releases/latest/download/bluetube-lib.squashfs.pkg`,
                 type: 'custom'
             }, {
-                link: `https://github.com/Kovee98/bluetube/releases/latest/download/playlet-lib.zip`,
+                link: `https://github.com/Kovee98/bluetube/releases/latest/download/bluetube-lib.zip`,
                 type: 'custom'
             })
         }

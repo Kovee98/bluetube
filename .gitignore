@@ -6,6 +6,6 @@ node_modules
 .env
 **/roku_modules/**
 bluetube-lib/src/www
-bluetube-app/src/lib/playlet-lib.zip
+bluetube-app/src/lib/bluetube-lib.zip
 release/
 bluetube-web/stats.html

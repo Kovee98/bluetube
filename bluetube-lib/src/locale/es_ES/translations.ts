@@ -1209,8 +1209,8 @@
         <translation>Versión de la biblioteca BlueTube</translation>
     </message>
     <message>
-        <source>The version of BlueTube Lib to use. These correspond to tagged releases on Github. Releases that do not have a playlet-lib.zip file are disabled.</source>
-        <translation>La versión de BlueTube Lib que se utilizará. Estas corresponden a las versiones etiquetadas en Github. Las versiones que no tienen un archivo playlet-lib.zip están deshabilitadas.</translation>
+        <source>The version of BlueTube Lib to use. These correspond to tagged releases on Github. Releases that do not have a bluetube-lib.zip file are disabled.</source>
+        <translation>La versión de BlueTube Lib que se utilizará. Estas corresponden a las versiones etiquetadas en Github. Las versiones que no tienen un archivo bluetube-lib.zip están deshabilitadas.</translation>
     </message>
     <message>
         <source>Interaction Reminder (Subscribe)</source>

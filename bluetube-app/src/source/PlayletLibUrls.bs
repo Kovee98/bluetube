@@ -3,8 +3,13 @@ namespace PlayletLibUrls
     const RELEASE_URL_PATTERN = "^https://github\.com/(?:iBicha/playlet|Kovee98/(?:playlet|bluetube))/releases/download/v(\d+\.\d+\.\d+)/"
 
     function MigrateUpstreamUrl(link as string) as string
-        pattern = CreateObject("roRegex", "^https://github\.com/(?:iBicha|Kovee98)/playlet/releases/", "i")
-        return pattern.Replace(link, "https://github.com/Kovee98/bluetube/releases/")
+        repoPattern = CreateObject("roRegex", "^https://github\.com/(?:iBicha|Kovee98)/playlet/releases/", "i")
+        link = repoPattern.Replace(link, "https://github.com/Kovee98/bluetube/releases/")
+
+        ' Moving releases (latest, canary) now publish bluetube-lib.*. Tagged releases keep
+        ' their asset name, since older tags only contain playlet-lib.*.
+        assetPattern = CreateObject("roRegex", "^(https://github\.com/Kovee98/bluetube/releases/(?:latest/download|download/canary)/)playlet-lib\.(zip|squashfs\.pkg)$", "i")
+        return assetPattern.Replace(link, "\1bluetube-lib.\2")
     end function
 
     ' v0.11.0 is the first release without HomeGridScreen, which still crashes on the devices

@@ -1,8 +1,11 @@
 name: Release assets
 
 # Publishing a GitHub release builds BlueTube and attaches the packages to it:
-#   - playlet-lib.zip: the component library the installed app downloads from the latest release
-#   - playlet-app.zip: the app shell, for sideloading on a Roku in developer mode
+#   - bluetube-lib.zip: the component library the installed app downloads from the latest release
+#   - bluetube-app.zip: the app shell, for sideloading on a Roku in developer mode
+#   - playlet-lib.zip: a copy of bluetube-lib.zip for apps installed before the asset rename,
+#     whose manifests still point at latest/download/playlet-lib.zip. Drop it once every
+#     installed app has been updated to the bluetube-lib manifest URLs.
 # The packages are unsigned, so no Roku device or signing secrets are needed.
 on:
   release:
@@ -59,7 +62,8 @@ jobs:
 
       - name: Upload release assets
         run: |
+          cp release/bluetube-lib.zip release/playlet-lib.zip
           ls -l release
-          gh release upload "$TAG" release/playlet-lib.zip release/playlet-app.zip --clobber
+          gh release upload "$TAG" release/bluetube-lib.zip release/bluetube-app.zip release/playlet-lib.zip --clobber
         env:
           GH_TOKEN: ${{ github.token }}

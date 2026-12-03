@@ -301,7 +301,7 @@
       {
         displayText: "BlueTube Library version",
         key: "dev.playlet_lib_version",
-        description: "The version of BlueTube Lib to use. These correspond to tagged releases on Github. Releases that do not have a playlet-lib.zip file are disabled.",
+        description: "The version of BlueTube Lib to use. These correspond to tagged releases on Github. Releases that do not have a bluetube-lib.zip file are disabled.",
         visibility: "web",
         svelteComponent: "PlayletLibVersionControl",
       },

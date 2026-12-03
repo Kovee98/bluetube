@@ -353,7 +353,7 @@ namespace Locale
         Developer = "Developer"
         DeveloperPreferences = "Developer preferences"
         PlayletLibraryVersion = "BlueTube Library version"
-        PlayletLibraryVersionDescription = "The version of BlueTube Lib to use. These correspond to tagged releases on Github. Releases that do not have a playlet-lib.zip file are disabled."
+        PlayletLibraryVersionDescription = "The version of BlueTube Lib to use. These correspond to tagged releases on Github. Releases that do not have a bluetube-lib.zip file are disabled."
         ClearCache = "Clear cache"
         ClearCacheDescription = "Clear cache from cachefs: and tmp:"
         CacheCleared = "Cache cleared."

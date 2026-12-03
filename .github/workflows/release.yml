@@ -55,10 +55,10 @@ jobs:
       #     unzip sca-cmd.zip
 
       # - name: Run Analysis on BlueTube Lib
-      #   run: ./sca-cmd/bin/sca-cmd ./release/playlet-lib.zip --exit error
+      #   run: ./sca-cmd/bin/sca-cmd ./release/bluetube-lib.zip --exit error
 
       # - name: Run Analysis on BlueTube App
-      #   run: ./sca-cmd/bin/sca-cmd ./release/playlet.zip --exit error
+      #   run: ./sca-cmd/bin/sca-cmd ./release/bluetube-app.zip --exit error
 
       - name: Delete Canary release
         uses: dev-drprasad/delete-tag-and-release@v1.0
@@ -76,7 +76,11 @@ jobs:
       - name: Wait 10 seconds
         run: sleep 10
 
+      # playlet-lib.* are copies for apps installed before the asset rename.
       - name: Create Canary release
-        run: gh release create canary ./release/playlet.zip ./release/playlet.squashfs.pkg ./release/playlet-lib.zip ./release/playlet-lib.squashfs.pkg --notes-file docs/canary-changelog.md --prerelease --title Canary
+        run: |
+          cp ./release/bluetube-lib.zip ./release/playlet-lib.zip
+          cp ./release/bluetube-lib.squashfs.pkg ./release/playlet-lib.squashfs.pkg
+          gh release create canary ./release/bluetube-app.zip ./release/bluetube-app.squashfs.pkg ./release/bluetube-lib.zip ./release/bluetube-lib.squashfs.pkg ./release/playlet-lib.zip ./release/playlet-lib.squashfs.pkg --notes-file docs/canary-changelog.md --prerelease --title Canary
         env:
           GH_TOKEN: ${{ secrets.GH_TOKEN }}

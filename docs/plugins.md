@@ -42,7 +42,7 @@ A few reasons. For example:
 
 - If `--debug` flag is passed to the compiler, we want the `DEBUG` [compilation constant](https://developer.roku.com/en-ca/docs/references/brightscript/language/conditional-compilation.md) to be true
 - If `--test-mode` flag is passed, Turn `bluetube-lib` into a standalone app instead of a component library, so we can run it as a standalone app for testing
-- Allows us to `DEBUG_HOST_IP_ADDRESS` with the local ip address of the debugging machine, so that `bluetube-app` is able to find the `playlet-lib.zip` file that VSCode is serving during a debug session.
+- Allows us to `DEBUG_HOST_IP_ADDRESS` with the local ip address of the debugging machine, so that `bluetube-app` is able to find the `bluetube-lib.zip` file that VSCode is serving during a debug session.
 
 ### How
 
@@ -501,7 +501,7 @@ end function
 
 This is implemented to make it easy to identify where logs came from, and to generate log functions with the right number of parameters based on usage. This way we do not need all combination of functions (`LogError`, `LogWarn`, `LogInfo` and `LogDebug` multiplied by number of parameters, `LogError1`, `LogError2`, `LogError3`, and so on). Since brightscript does not support function templates or function overloading, it is either this method, or use optional parameters (but then we would have to check which parameter was passed, and which was is using the default value.) and end up with a log function with logs of if's else'es.
 
-To understand more about what's being generated, download `playlet-lib.zip` from [releases](https://github.com/Kovee98/bluetube/releases), extract, and inspect the file `source/utils/Logging.brs`. You will see it contains log functions in the form `LogVerbX`, that are generated based on usage.
+To understand more about what's being generated, download `bluetube-lib.zip` from [releases](https://github.com/Kovee98/bluetube/releases), extract, and inspect the file `source/utils/Logging.brs`. You will see it contains log functions in the form `LogVerbX`, that are generated based on usage.
 
 To give credit where credit is due, some of the ideas here (like adding the source location to the log) came from [roku-log](https://github.com/georgejecook/roku-log)
 

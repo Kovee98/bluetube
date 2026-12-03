@@ -1081,8 +1081,8 @@
         <translation>Versión de BlueTube Library</translation>
     </message>
     <message>
-        <source>The version of BlueTube Lib to use. These correspond to tagged releases on Github. Releases that do not have a playlet-lib.zip file are disabled.</source>
-        <translation>La versión de BlueTube Library a utilizar. Estas corresponden a versiones etiquetadas en Github. Las versiones que no tienen un archivo playlet-lib.zip están deshabilitadas.</translation>
+        <source>The version of BlueTube Lib to use. These correspond to tagged releases on Github. Releases that do not have a bluetube-lib.zip file are disabled.</source>
+        <translation>La versión de BlueTube Library a utilizar. Estas corresponden a versiones etiquetadas en Github. Las versiones que no tienen un archivo bluetube-lib.zip están deshabilitadas.</translation>
     </message>
     <message>
         <source>Failed to load video information for %1</source>

@@ -39,9 +39,9 @@
     if (
       playletState?.app?.lib_url_type === "custom" &&
       (libUrl ===
-        "https://github.com/Kovee98/bluetube/releases/download/canary/playlet-lib.zip" ||
+        "https://github.com/Kovee98/bluetube/releases/download/canary/bluetube-lib.zip" ||
         libUrl ===
-          "https://github.com/Kovee98/bluetube/releases/download/canary/playlet-lib.squashfs.pkg")
+          "https://github.com/Kovee98/bluetube/releases/download/canary/bluetube-lib.squashfs.pkg")
     ) {
       version += "-canary";
     }

@@ -701,8 +701,8 @@
         <translation>Mostrar uma notificação quando um vídeo é adicionado à fila</translation>
     </message>
     <message>
-        <source>The version of BlueTube Lib to use. These correspond to tagged releases on Github. Releases that do not have a playlet-lib.zip file are disabled.</source>
-        <translation>A versão do BlueTube Lib para usar. Estes correspondem a lançamentos marcados no Github. As versões que não têm um arquivo playlet-lib.zip estão desativadas.</translation>
+        <source>The version of BlueTube Lib to use. These correspond to tagged releases on Github. Releases that do not have a bluetube-lib.zip file are disabled.</source>
+        <translation>A versão do BlueTube Lib para usar. Estes correspondem a lançamentos marcados no Github. As versões que não têm um arquivo bluetube-lib.zip estão desativadas.</translation>
     </message>
     <message>
         <source>Interaction Reminder (Subscribe)</source>

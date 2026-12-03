@@ -57,6 +57,12 @@ Open the **Remote** tab in BlueTube, then either:
 
 ## Screenshots
 
+On Roku (captured on a 1080p Roku TV):
+
+| Home | Channel view |
+| --- | --- |
+| ![BlueTube home screen on Roku with the navigation bar and subscription feed](docs/screenshots/roku/home.jpg) | ![BlueTube channel view on Roku showing the Blender channel](docs/screenshots/roku/channel.jpg) |
+
 The browser screenshots use demo data.
 
 | All subscriptions: new-upload dots and watch progress | Channel view: videos from just one subscription |
@@ -67,17 +73,13 @@ The browser screenshots use demo data.
 | --- | --- |
 | ![BlueTube splash screen with a blue play icon and wordmark](bluetube-app/src/images/splash-screen_fhd.jpg) | ![SponsorBlock settings for enabling skips, notifications, and categories](docs/screenshots/bluetube-sponsorblock.png) |
 
-| Browse and search | Bookmarks and playlists |
+| Search from your phone | Bookmarks and playlists |
 | --- | --- |
-| ![Roku search results](docs/screenshots/search.jpg) | ![Saved bookmarks on Roku](docs/screenshots/bookmarks.jpg) |
+| ![BlueTube browser companion search results](docs/screenshots/webapp-search.png) | ![Saved bookmarks and playlists in the browser companion](docs/screenshots/webapp-bookmarks.png) |
 
-| Playback queue and picture-in-picture | Phone remote and casting |
+| Phone remote | Cast a video to your Roku |
 | --- | --- |
-| ![Roku playback queue with the current video in picture-in-picture](docs/screenshots/queue-pic-in-pic.jpg) | ![Phone browser controls for casting a video to Roku](docs/screenshots/webapp-cast.png) |
-
-| YouTube and Invidious profiles | Invidious backend settings |
-| --- | --- |
-| ![Roku profile selector](docs/screenshots/profiles.jpg) | ![Roku Invidious instance settings](docs/screenshots/invidious-settings.jpg) |
+| ![Phone remote for controlling BlueTube on Roku](docs/screenshots/webapp-remote.png) | ![Phone browser controls for casting a video to Roku](docs/screenshots/webapp-cast.png) |
 
 See the [full screenshot gallery](./docs/screenshots/README.md) for more views.
 
@@ -89,7 +91,7 @@ BlueTube is installed by sideloading; it is not listed in the Roku Channel Store
    **Right, Left, Right, Left, Right** to open Developer Settings.
 2. Enable the installer, accept the license, and set a web server password.
    The Roku restarts and shows its IP address.
-3. Download `playlet-app.zip` from the
+3. Download `bluetube-app.zip` from the
    [latest release](https://github.com/Kovee98/bluetube/releases/latest).
 4. In a browser on the same network, open `http://<roku-ip>`, sign in as
    `rokudev` with the password from step 2, and upload the zip.

@@ -44,20 +44,21 @@ namespace Tests
 
         @describe("PlayletLibUrls.MigrateUpstreamUrl")
 
-        @it("moves saved upstream and old fork URLs without changing their tag or asset")
-        @params("latest/download/playlet-lib.zip")
-        @params("latest/download/playlet-lib.squashfs.pkg")
-        @params("download/canary/playlet-lib.zip")
-        @params("download/v0.48.9/playlet-lib.squashfs.pkg")
-        function _(suffix as string)
-            expected = "https://github.com/Kovee98/bluetube/releases/" + suffix
+        @it("moves saved upstream and old fork URLs to the renamed latest and canary assets")
+        @params("latest/download/playlet-lib.zip", "latest/download/bluetube-lib.zip")
+        @params("latest/download/playlet-lib.squashfs.pkg", "latest/download/bluetube-lib.squashfs.pkg")
+        @params("download/canary/playlet-lib.zip", "download/canary/bluetube-lib.zip")
+        @params("download/v0.48.9/playlet-lib.squashfs.pkg", "download/v0.48.9/playlet-lib.squashfs.pkg")
+        function _(suffix as string, expectedSuffix as string)
+            expected = "https://github.com/Kovee98/bluetube/releases/" + expectedSuffix
             m.assertEqual(PlayletLibUrls.MigrateUpstreamUrl("https://github.com/iBicha/playlet/releases/" + suffix), expected)
             m.assertEqual(PlayletLibUrls.MigrateUpstreamUrl("https://github.com/Kovee98/playlet/releases/" + suffix), expected)
             m.assertEqual(PlayletLibUrls.MigrateUpstreamUrl("https://github.com/kovee98/Playlet/releases/" + suffix), expected)
+            m.assertEqual(PlayletLibUrls.MigrateUpstreamUrl("https://github.com/Kovee98/bluetube/releases/" + suffix), expected)
         end function
 
         @it("leaves fork, embedded, development and unrelated custom URLs unchanged")
-        @params("https://github.com/Kovee98/bluetube/releases/latest/download/playlet-lib.zip")
+        @params("https://github.com/Kovee98/bluetube/releases/latest/download/bluetube-lib.zip")
         @params("https://github.com/Kovee98/bluetube/releases/download/v0.49.5/playlet-lib.zip")
         @params("https://github.com/another-owner/playlet/releases/latest/download/playlet-lib.zip")
         @params("https://github.com/Kovee98/playlet-custom/releases/latest/download/playlet-lib.zip")

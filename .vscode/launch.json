@@ -25,7 +25,7 @@
                     "sourceDirs": [
                         "${workspaceFolder}/bluetube-lib/src"
                     ],
-                    "outFile": "playlet-lib.zip",
+                    "outFile": "bluetube-lib.zip",
                     "files": [
                         "**"
                     ]

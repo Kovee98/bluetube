@@ -35,8 +35,8 @@ Every update must be signed with the **same** key, so keep it safe.
 ## 3. Build and sign the package
 
 ```bash
-npm run build:unsigned        # builds release/playlet-app.zip (and playlet-lib.zip)
-node tools/sign-package.js --out-file playlet-app.zip --out-dir release --staging-dir build/bluetube-app
+npm run build:unsigned        # builds release/bluetube-app.zip (and bluetube-lib.zip)
+node tools/sign-package.js --out-file bluetube-app.zip --out-dir release --staging-dir build/bluetube-app
 ```
 
 `sign-package.js` sideloads the ZIP to `ROKU_DEV_TARGET`, signs it with
@@ -44,7 +44,7 @@ node tools/sign-package.js --out-file playlet-app.zip --out-dir release --stagin
 the dev app on that Roku. On Linux/macOS with `mksquashfs` installed,
 `npm run build:prod` produces a smaller squashfs package instead.
 
-Make sure a GitHub release with `playlet-lib.zip` exists **before** submitting,
+Make sure a GitHub release with `bluetube-lib.zip` exists **before** submitting,
 because reviewers' devices download the library from `/releases/latest`.
 
 ## 4. Store listing
@@ -62,7 +62,7 @@ because reviewers' devices download the library from `/releases/latest`.
 | Terms URL | Public gist of [TERMS.md](../TERMS.md) |
 | Support / learn more URL | <https://github.com/Kovee98/bluetube/issues> |
 | Poster (540x405) | `bluetube-app/src/images/channel-poster_fhd.png` |
-| Screenshots (up to 6, 1920x1080) | Capture on a Roku set to 1080p: `npm run screenshot -- docs/screenshots/store/<name>` |
+| Screenshots (up to 6, 1920x1080) | Sideload the dev build, set the Roku's **Control by mobile apps** to **Enabled**, then run `npm run screenshots:roku -- --store --channel <channelId>`. It captures each main screen into `docs/screenshots/roku/` and writes 1920x1080 PNG copies to `docs/screenshots/roku/store/` (upscaled if the device is HD). See [screenshots/README.md](./screenshots/README.md) |
 
 The privacy policy and terms are published as public gists copied from
 [PRIVACY.md](../PRIVACY.md) and [TERMS.md](../TERMS.md). When either file changes,

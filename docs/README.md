@@ -16,11 +16,15 @@ The Roku navigation shows the standalone icon when collapsed and only the full
 BlueTube logo/wordmark when expanded, so the two logo images never overlap.
 
 The GitHub repository is now `Kovee98/bluetube`, and the source folders are
-`bluetube-app`, `bluetube-lib`, and `bluetube-web`. The npm package names, release filenames (`playlet-app.zip` and
-`playlet-lib.zip`), `PlayletLib` component namespace, registry sections, API routes,
-and storage identifiers intentionally remain unchanged. Launch and update URLs use
-the new repository; saved release URLs for `Kovee98/playlet` and `iBicha/playlet`
-are migrated on startup by the updated app, preserving their tag and asset.
+`bluetube-app`, `bluetube-lib`, and `bluetube-web`, and releases publish
+`bluetube-app.zip` and `bluetube-lib.zip`. The npm package names, `PlayletLib`
+component namespace, registry sections, API routes, and storage identifiers
+intentionally remain unchanged. Launch and update URLs use the new repository;
+saved release URLs for `Kovee98/playlet` and `iBicha/playlet` are migrated on startup
+by the updated app. Saved `latest` and `canary` URLs also move from `playlet-lib.*`
+to `bluetube-lib.*`, while URLs pinned to a tag keep their asset name because releases
+from before the rename only contain `playlet-lib.*`. Releases still attach a
+`playlet-lib.zip` copy for apps installed before the rename.
 Existing profiles and settings remain compatible. Do not globally replace internal
 `Playlet` identifiers. Sideload the updated app ZIP once to replace the launch URLs
 embedded in the installed app; older app packages still rely on GitHub redirects.
@@ -242,7 +246,7 @@ These are useful to see if the files and caching are working as expected.
 
 ### Releases from Github
 
-Since Component Libraries are simply zip/squashfs files hosted at some HTTPS endpoint, GitHub releases are used to host and deliver BlueTube Lib to users. This fork loads `https://github.com/Kovee98/bluetube/releases/latest/download/playlet-lib.squashfs.pkg` by default, then tries `playlet-lib.zip` from the same release before falling back to the embedded library.
+Since Component Libraries are simply zip/squashfs files hosted at some HTTPS endpoint, GitHub releases are used to host and deliver BlueTube Lib to users. This fork loads `https://github.com/Kovee98/bluetube/releases/latest/download/bluetube-lib.squashfs.pkg` by default, then tries `bluetube-lib.zip` from the same release before falling back to the embedded library.
 Squashfs files are faster to load, but they require signing. Zip files can be used without signing if they are served from an HTTPS endpoint.
 
 The update checker and web library-version picker also use `Kovee98/bluetube`.
@@ -252,7 +256,7 @@ unchanged. If a pinned tag is not published in the fork, reset **BlueTube Librar
 in web Settings.
 
 Remote loading requires a public, non-prerelease GitHub release with
-`playlet-lib.zip` (and optionally the signed `playlet-lib.squashfs.pkg`) attached.
+`bluetube-lib.zip` (and optionally the signed `bluetube-lib.squashfs.pkg`) attached.
 Publishing a release attaches these automatically; see
 [Release assets (fork)](#release-assets-fork).
 Pushing source code alone does not publish these assets, and the existing Canary
@@ -266,7 +270,7 @@ When in debug mode, BlueTube lib is packaged and served locally on port 8086, an
 
 > Could not load BlueTube component library from any of the following urls:
 >
-> - \[debug\] http://192.168.1.x:8086/playlet-lib.zip <!-- markdownlint-disable-line -->
+> - \[debug\] http://192.168.1.x:8086/bluetube-lib.zip <!-- markdownlint-disable-line -->
 >   Please restart BlueTube.
 >   If the problem persist, contact BlueTube authors.
 
@@ -385,7 +389,7 @@ It's important to note that if BlueTube is not ON (on your Roku device) or the T
 When BlueTube gets built, several steps happen:
 
 1. The web app gets kicked off first. The web app artifacts gets written to `bluetube-lib/src/www`
-1. BlueTube lib gets built second. As part of the build pipeline, a copy of `playlet-lib.zip` is made under `bluetube-app/src/lib/playlet-lib.zip`
+1. BlueTube lib gets built second. As part of the build pipeline, a copy of `bluetube-lib.zip` is made under `bluetube-app/src/lib/bluetube-lib.zip`
 1. Finally, BlueTube app is built.
 
 ### Svelte development
@@ -465,14 +469,17 @@ This makes [Releasing](./RELEASING.md) simpler.
 Publishing a GitHub release in this fork runs the **Release assets** workflow
 (`.github/workflows/release-assets.yml`). It checks out the release tag, stamps the
 commit hash and the tag's version (for `vX.Y.Z` tags) into the manifests, runs
-`npm run build:unsigned`, and attaches `playlet-lib.zip` and `playlet-app.zip` to the
+`npm run build:unsigned`, and attaches `bluetube-lib.zip` and `bluetube-app.zip` to the
 release. No Roku device or signing secrets are needed, so no `.squashfs.pkg` files are
-produced; the app falls back to `playlet-lib.zip` automatically.
+produced; the app falls back to `bluetube-lib.zip` automatically. A copy named
+`playlet-lib.zip` is attached too, because apps installed before the asset rename
+still request that name; remove it from the workflow once every device runs an app
+built with the `bluetube-lib` manifest URLs.
 
 To release: push your commits, then create a release with a new tag such as `v0.49.0`.
 Don't mark it as a pre-release: `/releases/latest` (used by the app) skips pre-releases.
 Assets appear a few minutes later, and BlueTube picks up the new library the next time it starts.
-Sideload `playlet-app.zip` only when the app shell itself changed. To rebuild the assets
+Sideload `bluetube-app.zip` only when the app shell itself changed. To rebuild the assets
 of an existing release, run the workflow manually from the Actions tab with its tag.
 
 `npm run build:unsigned` can also be run locally; the packages land in `release/`.

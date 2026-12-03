@@ -54,14 +54,14 @@ export class ManifestEditPlugin implements CompilerPlugin {
             // the app manifest, so the lib build and normal builds fall through to the :8086 host.
             if (process.env.PLAYLET_DEVTOOLS && /playlet_lib_zip_debug_url=/.test(manifestContent)) {
                 const serveScript = path.resolve(builder.options.rootDir!, '../../../../dev-tools/bin/serve.sh')
-                const libZip = path.resolve(builder.options.rootDir!, '../../dist/playlet-lib.zip')
+                const libZip = path.resolve(builder.options.rootDir!, '../../dist/bluetube-lib.zip')
                 let url: string
                 try {
                     url = execFileSync(serveScript, ['add', libZip], { encoding: 'utf8' }).trim()
                 } catch (err: any) {
                     throw new Error(`Could not host ${libZip} via the dev-tools service (is it running? cd dev-tools && npm start): ${err?.message ?? err}`)
                 }
-                builder.logger.log(`Hosting playlet-lib.zip via dev-tools service: ${url}`)
+                builder.logger.log(`Hosting bluetube-lib.zip via dev-tools service: ${url}`)
                 manifestContent = manifestContent.replace(/playlet_lib_zip_debug_url=.*/i, `playlet_lib_zip_debug_url=${url}`)
             } else {
                 // Host IP address

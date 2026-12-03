@@ -1,5 +1,5 @@
 // Description: Publish, sign the package and retrieve it from the Roku device
-// It expects release/playlet.zip to exist
+// It expects release/bluetube-app.zip or release/bluetube-lib.zip to exist
 
 const getEnvVars = require('./get-env-vars');
 const rokuDeploy = require('roku-deploy');
@@ -35,7 +35,7 @@ const options = {
 
 (async () => {
     try {
-        // Sideload playlet.zip
+        // Sideload the zip
         await rokuDeploy.publish(options);
         // Sign the package
         const remotePkgPath = await rokuDeploy.signExistingPackage(options);
