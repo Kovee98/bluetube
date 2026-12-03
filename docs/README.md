@@ -47,7 +47,8 @@ important settings first; replacing the development app can affect its stored da
   developer key, supply listing artwork, descriptions, privacy/support information,
   run Roku's pre-certification checks, and submit for certification/review.
   Keep the signing key/password safe for future updates. The sideload ZIPs produced
-  by our workflow are **not** signed Store submission packages.
+  by our workflow are **not** signed Store submission packages; signing is done
+  locally with `npm run sign:store` on the dev Roku.
   See [PUBLISHING.md](./PUBLISHING.md) for the step-by-step checklist, listing copy,
   and artwork.
 
@@ -481,6 +482,10 @@ Sideload `bluetube-app.zip` only when the app shell itself changed. To rebuild t
 of an existing release, run the workflow manually from the Actions tab with its tag.
 
 `npm run build:unsigned` can also be run locally; the packages land in `release/`.
+
+The workflow never signs a Store package. When `bluetube-app/` changes, sign the
+release's `bluetube-app.zip` locally with `npm run sign:store` and upload the `.pkg`
+by hand; see [PUBLISHING.md](./PUBLISHING.md#3-sign-the-package-locally).
 
 ### Scheduled maintenance
 

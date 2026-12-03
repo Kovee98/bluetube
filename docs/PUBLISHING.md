@@ -32,17 +32,43 @@ Every update must be signed with the **same** key, so keep it safe.
    the key on any device through **Utilities → Rekey** in the dev web installer.
    Signing an update with a different key makes users lose their saved data.
 
-## 3. Build and sign the package
+## 3. Sign the package (locally)
 
-```bash
-npm run build:unsigned        # builds release/bluetube-app.zip (and bluetube-lib.zip)
-node tools/sign-package.js --out-file bluetube-app.zip --out-dir release --staging-dir build/bluetube-app
-```
+Signing is done by hand from a computer on the same network as the dev Roku. The
+release workflow only builds and attaches the unsigned zips. It can't sign because
+GitHub's runners can't reach a Roku on the home network, and no VPN is set up for that.
 
-`sign-package.js` sideloads the ZIP to `ROKU_DEV_TARGET`, signs it with
-`ROKU_SIGN_PASSWORD`, and downloads the signed `.pkg` into `release/`. It replaces
-the dev app on that Roku. On Linux/macOS with `mksquashfs` installed,
-`npm run build:prod` produces a smaller squashfs package instead.
+The Store package is the release's `bluetube-app.zip`, signed on the dev Roku. It
+must come from a GitHub release (built by CI), not a local build: local builds keep
+`package.json`'s version and have no commit hash.
+
+Only sign and upload a new package when `bluetube-app/` changes. Features ship in
+`bluetube-lib.zip`, which installed apps download from the latest GitHub release
+at launch, so most releases need no Store update.
+
+When the app does change:
+
+1. Publish the GitHub release and wait for the **Release assets** workflow to
+   attach `bluetube-app.zip`.
+2. Turn on the dev Roku (developer mode, linked to the developer account) and sign
+   that release:
+
+   ```bash
+   npm run sign:store -- --tag 0.52.3 --host 192.168.1.106
+   ```
+
+3. Upload `store-packages/bluetube-app-<version>.pkg` in the Developer Dashboard
+   (there is no publishing API). Back up the `.pkg` somewhere outside the repo too
+   (see step 2.4).
+
+`sign:store` downloads that release's `bluetube-app.zip`, sideloads it to the Roku
+(replacing the dev app), and signs it with `ROKU_SIGN_PASSWORD`. It saves
+`bluetube-app-<version>.pkg` plus the zip it signed (`bluetube-app-<version>.zip`)
+to `store-packages/`. That folder is gitignored and kept out of `release/`, which
+`npm run build:unsigned` deletes. The script won't replace an existing package for
+the same version unless you pass `--force`. It reads `ROKU_DEVPASSWORD` and
+`ROKU_SIGN_PASSWORD` from the environment or `.env`; `--zip <path>` signs a local
+file instead.
 
 Make sure a GitHub release with `bluetube-lib.zip` exists **before** submitting,
 because reviewers' devices download the library from `/releases/latest`.
@@ -54,7 +80,7 @@ because reviewers' devices download the library from `/releases/latest`.
 | App name | `BlueTube` (30 characters max, must not contain "Roku") |
 | App type | Video |
 | Monetization | Free ("I will not be monetizing my app") |
-| Do customers sign in? | No. Sign-in is optional, so no test account is required. |
+| Do customers sign in? | Yes. Sign-in (YouTube via `yt.be/activate`) is optional but unlocks Subscriptions and Library, so provide a dedicated test Google account with passwordless sign-in turned off. |
 | Category | Video / entertainment (pick the closest available) |
 | Countries | Your choice. Start with your domestic region. |
 | Made for kids | No |

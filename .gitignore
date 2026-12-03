@@ -8,4 +8,5 @@ node_modules
 bluetube-lib/src/www
 bluetube-app/src/lib/bluetube-lib.zip
 release/
+store-packages/
 bluetube-web/stats.html
