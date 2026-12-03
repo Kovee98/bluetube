@@ -2,8 +2,9 @@
 // Output goes to store-packages/ (gitignored, and outside release/, which build:unsigned wipes):
 //   bluetube-app-<version>.pkg (upload this) and bluetube-app-<version>.zip (the zip that was signed).
 // Usage:
-//   npm run sign:store -- --tag 0.52.3 --host 192.168.1.50   (signs that release's bluetube-app.zip)
-//   npm run sign:store -- --zip release/bluetube-app.zip     (signs a local build)
+//   npm run sign:store                        (signs the latest GitHub release's bluetube-app.zip)
+//   npm run sign:store -- --tag 0.52.3        (signs that release's bluetube-app.zip)
+//   npm run sign:store -- --zip path/to.zip   (signs a local zip)
 // Reads ROKU_DEV_TARGET (unless --host is given), ROKU_DEVPASSWORD (dev mode web password) and
 // ROKU_SIGN_PASSWORD (the genkey password) from the environment or .env.
 // The device must be linked to the Roku developer account and hold the BlueTube signing key
@@ -21,8 +22,8 @@ const parser = new ArgumentParser({
     description: 'Sign bluetube-app.zip on a dev Roku for the Roku Streaming Store'
 });
 
-parser.add_argument('--tag', { help: 'Release tag to download bluetube-app.zip from' });
-parser.add_argument('--zip', { help: 'Local app zip to sign (default: release/bluetube-app.zip)' });
+parser.add_argument('--tag', { help: 'Release tag to download bluetube-app.zip from (default: the latest release)' });
+parser.add_argument('--zip', { help: 'Local app zip to sign instead of a release' });
 parser.add_argument('--host', { help: 'Roku IP address (defaults to ROKU_DEV_TARGET)' });
 parser.add_argument('--repo', { help: 'GitHub repository for --tag', default: 'Kovee98/bluetube' });
 parser.add_argument('--out-dir', { help: 'Folder to save the versioned .pkg and .zip to', default: path.join(__dirname, '../store-packages') });
@@ -41,18 +42,31 @@ if (!args.host) {
 const config = getEnvVars(requiredVars);
 const host = args.host || config.ROKU_DEV_TARGET;
 
-async function readAppZip() {
-    if (args.tag) {
-        const url = `https://github.com/${args.repo}/releases/download/${encodeURIComponent(args.tag)}/bluetube-app.zip`;
-        console.log(`Downloading ${url}`);
-        const response = await fetch(url);
-        if (!response.ok) {
-            throw new Error(`Failed to download ${url}: HTTP ${response.status}`);
-        }
-        return Buffer.from(await response.arrayBuffer());
+async function getLatestReleaseTag() {
+    const url = `https://api.github.com/repos/${args.repo}/releases/latest`;
+    const response = await fetch(url, { headers: { Accept: 'application/vnd.github+json' } });
+    if (!response.ok) {
+        throw new Error(`Failed to find the latest release (${url}): HTTP ${response.status}`);
     }
-    const zipPath = path.resolve(args.zip || path.join(__dirname, '../release/bluetube-app.zip'));
-    return fs.readFile(zipPath);
+    const release = await response.json();
+    if (!release.assets?.some((asset) => asset.name === 'bluetube-app.zip')) {
+        throw new Error(`The latest release (${release.tag_name}) has no bluetube-app.zip yet. Wait for the Release assets workflow to finish.`);
+    }
+    return release.tag_name;
+}
+
+async function readAppZip() {
+    if (args.zip) {
+        return fs.readFile(path.resolve(args.zip));
+    }
+    const tag = args.tag || (await getLatestReleaseTag());
+    const url = `https://github.com/${args.repo}/releases/download/${encodeURIComponent(tag)}/bluetube-app.zip`;
+    console.log(`Downloading ${url}`);
+    const response = await fetch(url);
+    if (!response.ok) {
+        throw new Error(`Failed to download ${url}: HTTP ${response.status}`);
+    }
+    return Buffer.from(await response.arrayBuffer());
 }
 
 (async () => {

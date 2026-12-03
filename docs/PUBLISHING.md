@@ -50,25 +50,33 @@ When the app does change:
 
 1. Publish the GitHub release and wait for the **Release assets** workflow to
    attach `bluetube-app.zip`.
-2. Turn on the dev Roku (developer mode, linked to the developer account) and sign
-   that release:
+2. Turn on the dev Roku (developer mode, linked to the developer account) and run:
 
    ```bash
-   npm run sign:store -- --tag 0.52.3 --host 192.168.1.106
+   npm run sign:store
    ```
 
 3. Upload `store-packages/bluetube-app-<version>.pkg` in the Developer Dashboard
    (there is no publishing API). Back up the `.pkg` somewhere outside the repo too
    (see step 2.4).
 
-`sign:store` downloads that release's `bluetube-app.zip`, sideloads it to the Roku
-(replacing the dev app), and signs it with `ROKU_SIGN_PASSWORD`. It saves
+`sign:store` finds the latest GitHub release, downloads its `bluetube-app.zip`,
+sideloads it to the Roku (replacing the dev app), and signs it. It saves
 `bluetube-app-<version>.pkg` plus the zip it signed (`bluetube-app-<version>.zip`)
 to `store-packages/`. That folder is gitignored and kept out of `release/`, which
-`npm run build:unsigned` deletes. The script won't replace an existing package for
-the same version unless you pass `--force`. It reads `ROKU_DEVPASSWORD` and
-`ROKU_SIGN_PASSWORD` from the environment or `.env`; `--zip <path>` signs a local
-file instead.
+`npm run build:unsigned` deletes.
+
+It reads these from `.env` (or the environment):
+
+| Variable | Value |
+| :-- | :-- |
+| `ROKU_DEV_TARGET` | The dev Roku's IP address |
+| `ROKU_DEVPASSWORD` | Its developer mode web password |
+| `ROKU_SIGN_PASSWORD` | The `genkey` password |
+
+Options: `--tag <tag>` signs an older release, `--zip <path>` signs a local zip,
+`--host <ip>` overrides `ROKU_DEV_TARGET`, and `--force` replaces an existing
+package for the same version (otherwise the script refuses).
 
 Make sure a GitHub release with `bluetube-lib.zip` exists **before** submitting,
 because reviewers' devices download the library from `/releases/latest`.
@@ -80,10 +88,11 @@ because reviewers' devices download the library from `/releases/latest`.
 | App name | `BlueTube` (30 characters max, must not contain "Roku") |
 | App type | Video |
 | Monetization | Free ("I will not be monetizing my app") |
-| Do customers sign in? | Yes. Sign-in (YouTube via `yt.be/activate`) is optional but unlocks Subscriptions and Library, so provide a dedicated test Google account with passwordless sign-in turned off. |
+| Do customers sign in? | No. Answering Yes marks BlueTube as an authenticated app, and static analysis then fails on Roku Pay rules (getUserData, Partner Payouts). Those rules ([RP 2.1](https://developer.roku.com/dev/docs/roku-pay-requirements)) cover "authenticated transactional apps (SVOD, TVOD, and other subscription services)"; BlueTube is free and has no accounts of its own. Optional YouTube sign-in (`yt.be/activate`) isn't required to watch anything; mention it and the dedicated test Google account in the reviewer notes instead. If a reviewer still flags it under criterion 2.2 (off-device sign-in), the fallback is hiding YouTube sign-in in the Store build. Upstream Playlet is on the Store with the same flow. |
 | Category | Video / entertainment (pick the closest available) |
 | Countries | Your choice. Start with your domestic region. |
 | Made for kids | No |
+| Minimum firmware | Pick the lowest version the dropdown offers (it only listed v15 and v16 in December 2026, so v15). The help text's per-format versions are minimums, not the option list. The field locks once the package is published. |
 | Privacy URL | Public gist of [PRIVACY.md](../PRIVACY.md) |
 | Terms URL | Public gist of [TERMS.md](../TERMS.md) |
 | Support / learn more URL | <https://github.com/Kovee98/bluetube/issues> |
@@ -105,7 +114,11 @@ the feature list from the main README.
 
 ## 5. Pre-certification
 
-- Run Roku's **Static Analysis** tool on the signed package and fix errors.
+- Run Roku's **Static Analysis** tool on the signed package and fix errors. To check
+  a zip before signing, run the
+  [CLI](https://devtools.web.roku.com/static-channel-analysis/sca-cmd.zip) (needs
+  Java 25): `sca-cmd release/bluetube-app.zip`. The lib's `en_CA` locale warning and
+  the "embedded library" info are expected.
 - Check the [certification criteria](https://developer.roku.com/dev/docs/certification)
   on a real device:
   - App launches within 15 seconds and shows the splash and spinner.
