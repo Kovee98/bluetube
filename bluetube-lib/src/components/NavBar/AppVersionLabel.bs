@@ -1,6 +1,6 @@
 import "pkg:/components/Services/ApplicationInfo/LibManifestUtils.bs"
 
-const LIB_CANARY_URL_PATTERN = "^https://github\.com/Kovee98/(?:playlet|bluetube)/releases/download/canary/(?:bluetube|playlet)-lib\.(?:zip|squashfs\.pkg)$"
+const LIB_CANARY_URL_PATTERN = "^https://github\.com/Kovee98/bluetube/releases/download/canary/bluetube-lib\.(?:zip|squashfs\.pkg)$"
 
 function Init()
     m.top.text = GetAppVersion()

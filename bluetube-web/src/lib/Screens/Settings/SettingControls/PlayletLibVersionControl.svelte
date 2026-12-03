@@ -23,13 +23,8 @@
     );
   }
 
-  // Releases from before the rename only have playlet-lib.* assets.
-  const LIB_ASSET_NAMES = [
-    "bluetube-lib.zip",
-    "bluetube-lib.squashfs.pkg",
-    "playlet-lib.zip",
-    "playlet-lib.squashfs.pkg",
-  ];
+  // Releases from before the rename only have playlet-lib.* assets, so they show as disabled.
+  const LIB_ASSET_NAMES = ["bluetube-lib.zip", "bluetube-lib.squashfs.pkg"];
 
   onMount(async () => {
     releases = await fetchReleaseTags();

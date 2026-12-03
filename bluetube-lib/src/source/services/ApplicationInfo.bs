@@ -42,6 +42,8 @@ class ApplicationInfo
             }
 
             m.appInfo["lib_version_latest"] = "N/A"
+            ' The app and library are released together, so they share the latest version.
+            m.appInfo["app_version_latest"] = "N/A"
             m.appInfo["lib_url"] = "N/A"
             m.appInfo["lib_url_type"] = "N/A"
 
@@ -55,6 +57,7 @@ class ApplicationInfo
         if m.appInfo.lib_version_latest = "N/A"
             if not StringUtils.IsNullOrEmpty(m.node.lib_version_latest)
                 m.appInfo["lib_version_latest"] = m.node.lib_version_latest
+                m.appInfo["app_version_latest"] = m.node.lib_version_latest
             else
                 m.node@.GetLatestPlayletLibVersion()
             end if

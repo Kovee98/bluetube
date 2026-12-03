@@ -6,26 +6,14 @@ function Init()
         key: "app_version"
         displayText: "BlueTube App Version"
     }, {
+        key: "app_version_latest"
+        displayText: "BlueTube App Latest Version"
+    }, {
         key: "lib_version"
         displayText: "BlueTube Library Version"
     }, {
         key: "lib_version_latest"
         displayText: "BlueTube Library Latest Version"
-    }, {
-        key: "lib_url"
-        displayText: "BlueTube Library URL"
-    }, {
-        key: "lib_url_type"
-        displayText: "BlueTube Library URL Type"
-    }, {
-        key: "app_git_commit_hash"
-        displayText: "BlueTube App Git Commit Hash"
-    }, {
-        key: "lib_git_commit_hash"
-        displayText: "BlueTube Library Git Commit Hash"
-    }, {
-        key: "id"
-        displayText: "App ID"
     }]
 
     m.keyValueList = m.top.findNode("KeyValueListContent")
@@ -43,6 +31,7 @@ end function
 
 function OnAppInfoChanged()
     m.appInfo["lib_version_latest"] = m.applicationInfo.lib_version_latest
+    m.appInfo["app_version_latest"] = m.applicationInfo.lib_version_latest
     UpdateKeyValueList()
 end function
 

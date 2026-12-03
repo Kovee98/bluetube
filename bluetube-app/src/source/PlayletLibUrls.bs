@@ -7,7 +7,7 @@ namespace PlayletLibUrls
         link = repoPattern.Replace(link, "https://github.com/Kovee98/bluetube/releases/")
 
         ' Moving releases (latest, canary) now publish bluetube-lib.*. Tagged releases keep
-        ' their asset name, since older tags only contain playlet-lib.*.
+        ' their asset name, and IsUnsupported drops them.
         assetPattern = CreateObject("roRegex", "^(https://github\.com/Kovee98/bluetube/releases/(?:latest/download|download/canary)/)playlet-lib\.(zip|squashfs\.pkg)$", "i")
         return assetPattern.Replace(link, "\1bluetube-lib.\2")
     end function
@@ -16,7 +16,15 @@ namespace PlayletLibUrls
     ' pinned to v0.7.0 - v0.10.3.
     const MIN_VERSION = "0.11.0"
 
+    ' BlueTube releases only publish bluetube-lib.*; a playlet-lib.* asset left after
+    ' MigrateUpstreamUrl is pinned to a release from before the rename.
+    const LEGACY_ASSET_PATTERN = "^https://github\.com/Kovee98/bluetube/releases/.+/playlet-lib\.(?:zip|squashfs\.pkg)$"
+
     function IsUnsupported(entry as object) as boolean
+        if CreateObject("roRegex", LEGACY_ASSET_PATTERN, "i").IsMatch(entry.link)
+            return true
+        end if
+
         matches = CreateObject("roRegex", RELEASE_URL_PATTERN, "i").Match(entry.link)
         if matches.Count() <> 2
             return false

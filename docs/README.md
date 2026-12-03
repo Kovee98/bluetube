@@ -22,9 +22,10 @@ component namespace, registry sections, API routes, and storage identifiers
 intentionally remain unchanged. Launch and update URLs use the new repository;
 saved release URLs for `Kovee98/playlet` and `iBicha/playlet` are migrated on startup
 by the updated app. Saved `latest` and `canary` URLs also move from `playlet-lib.*`
-to `bluetube-lib.*`, while URLs pinned to a tag keep their asset name because releases
-from before the rename only contain `playlet-lib.*`. Releases still attach a
-`playlet-lib.zip` copy for apps installed before the rename.
+to `bluetube-lib.*`. URLs pinned to a release from before the rename (which only
+contain `playlet-lib.*`) are cleared on startup, so the app falls back to the
+default `bluetube-lib.*` URLs. Releases only publish `bluetube-lib.*`; an app
+installed before the rename must be sideloaded again with the current `bluetube-app.zip`.
 Existing profiles and settings remain compatible. Do not globally replace internal
 `Playlet` identifiers. Sideload the updated app ZIP once to replace the launch URLs
 embedded in the installed app; older app packages still rely on GitHub redirects.
@@ -471,10 +472,7 @@ Publishing a GitHub release in this fork runs the **Release assets** workflow
 commit hash and the tag's version (for `vX.Y.Z` tags) into the manifests, runs
 `npm run build:unsigned`, and attaches `bluetube-lib.zip` and `bluetube-app.zip` to the
 release. No Roku device or signing secrets are needed, so no `.squashfs.pkg` files are
-produced; the app falls back to `bluetube-lib.zip` automatically. A copy named
-`playlet-lib.zip` is attached too, because apps installed before the asset rename
-still request that name; remove it from the workflow once every device runs an app
-built with the `bluetube-lib` manifest URLs.
+produced; the app falls back to `bluetube-lib.zip` automatically.
 
 To release: push your commits, then create a release with a new tag such as `v0.49.0`.
 Don't mark it as a pre-release: `/releases/latest` (used by the app) skips pre-releases.

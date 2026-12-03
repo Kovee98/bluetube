@@ -48,6 +48,7 @@ namespace Http
                     m.applicationInfoNode.unobserveFieldScoped("lib_version_latest")
 
                     appInfo.lib_version_latest = m.applicationInfoNode.lib_version_latest
+                    appInfo.app_version_latest = appInfo.lib_version_latest
                 end if
 
                 state["app"] = appInfo

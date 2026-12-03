@@ -76,11 +76,8 @@ jobs:
       - name: Wait 10 seconds
         run: sleep 10
 
-      # playlet-lib.* are copies for apps installed before the asset rename.
       - name: Create Canary release
         run: |
-          cp ./release/bluetube-lib.zip ./release/playlet-lib.zip
-          cp ./release/bluetube-lib.squashfs.pkg ./release/playlet-lib.squashfs.pkg
-          gh release create canary ./release/bluetube-app.zip ./release/bluetube-app.squashfs.pkg ./release/bluetube-lib.zip ./release/bluetube-lib.squashfs.pkg ./release/playlet-lib.zip ./release/playlet-lib.squashfs.pkg --notes-file docs/canary-changelog.md --prerelease --title Canary
+          gh release create canary ./release/bluetube-app.zip ./release/bluetube-app.squashfs.pkg ./release/bluetube-lib.zip ./release/bluetube-lib.squashfs.pkg --notes-file docs/canary-changelog.md --prerelease --title Canary
         env:
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
