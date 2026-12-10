@@ -39,7 +39,9 @@ stored data.
 
 ### Distribution options
 
-BlueTube is published in the Roku Channel Store; that is the recommended install.
+BlueTube is published in the
+[Roku Channel Store](https://channelstore.roku.com/details/a9af41503e70bfe1ad7d52c665be8a5c:95d72a8846be19ff0a89a54a58823944/bluetube);
+that is the recommended install.
 
 - **Sideloading:** one development app per Roku. Installing another replaces the
   current development app. It is not a permanent distribution guarantee. Useful for

@@ -87,10 +87,10 @@ See the [full screenshot gallery](./docs/screenshots/README.md) for more views.
 
 ## Installation
 
-BlueTube is available in the Roku Channel Store. On your Roku, go to
-**Streaming Store** (or **Search**), search for **BlueTube**, and select
-**Add app**. You can also add it from the Roku mobile app or
-[channelstore.roku.com](https://channelstore.roku.com/).
+BlueTube is available in the
+[Roku Channel Store](https://channelstore.roku.com/details/a9af41503e70bfe1ad7d52c665be8a5c:95d72a8846be19ff0a89a54a58823944/bluetube).
+Open the listing and select **Add app**, or on your Roku go to **Streaming
+Store** (or **Search**), search for **BlueTube**, and add it from there.
 
 BlueTube keeps itself up to date by loading its newest library from GitHub
 releases, so you get fixes without waiting for a Store update. Roku updates the
