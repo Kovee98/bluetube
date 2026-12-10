@@ -28,6 +28,8 @@
   export let latestUploadTimestamp: number | undefined = undefined;
   // videoId -> percent watched, overriding the progress the feed itself reports.
   export let watchProgress: Record<string, number> | undefined = undefined;
+  // Grid layout: called when a video is hovered or focused, with the videos shown so far.
+  export let onVideoHover: ((video: any, shownVideos: any[], loading: boolean) => void) | undefined = undefined;
   let loadError = false;
   let videos = [];
 
@@ -244,11 +246,18 @@
   {#if layout === "grid"}
     <div class="subscription-grid">
       {#each videos as video}
-        <VideoCell
-          {...video}
-          percentDurationWatched={watchProgress?.[video.videoId] ?? video.percentDurationWatched}
-          fullWidth
-        />
+        <div
+          class="min-w-0"
+          role="presentation"
+          on:mouseenter={() => onVideoHover?.(video, videos, feedLoadState === FeedLoadState.Loading)}
+          on:focusin={() => onVideoHover?.(video, videos, feedLoadState === FeedLoadState.Loading)}
+        >
+          <VideoCell
+            {...video}
+            percentDurationWatched={watchProgress?.[video.videoId] ?? video.percentDurationWatched}
+            fullWidth
+          />
+        </div>
       {/each}
     </div>
     <div bind:this={carouselElement} class="flex justify-center p-4">

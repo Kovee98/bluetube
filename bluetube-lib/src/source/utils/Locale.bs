@@ -242,8 +242,6 @@ namespace Locale
         LoadingComments = "Loading comments..."
         EmptyComments = "No comments are available for this video."
         CommentsFailed = "Could not load comments. Try again later."
-        PreviousComment = "Previous"
-        NextComment = "Next"
         CaptionsOn = "Turn captions on"
         CaptionsOff = "Turn captions off"
         NoCaptions = "No captions are available for this video."

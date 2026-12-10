@@ -51,10 +51,10 @@ function ExecuteJob() as void
         JobCancel()
         return
     end if
-    ' Upload dates and watch counts come from earlier loads; fresh ones are loaded by
+    ' Upload dates and watch order come from earlier loads; fresh ones are loaded by
     ' separate jobs so the channel list doesn't wait for them.
     SubscriptionChannelsUtils.ApplyKnownUploadDates(channels, input.knownUploads)
     JobSuccessData({
-        channels: SubscriptionChannelsUtils.Sort(channels, input.watchCounts)
+        channels: SubscriptionChannelsUtils.Sort(channels, input.watchOrder)
     })
 end function

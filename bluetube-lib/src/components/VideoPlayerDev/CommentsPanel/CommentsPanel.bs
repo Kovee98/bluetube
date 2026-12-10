@@ -1,0 +1,151 @@
+import "pkg:/source/utils/Locale.bs"
+import "pkg:/source/utils/MathUtils.bs"
+import "pkg:/source/utils/Types.bs"
+
+const COMMENT_PADDING_X = 16
+const COMMENT_PADDING_Y = 14
+const COMMENT_AUTHOR_HEIGHT = 30
+const COMMENT_TEXT_WIDTH = 416
+const COMMENT_TEXT_LINE_HEIGHT = 28
+const COMMENT_TEXT_MAX_LINES = 16
+const COMMENT_GAP = 8
+const VIEWPORT_HEIGHT = 612
+
+function Init()
+    m.list = m.top.findNode("list")
+    m.items = m.top.findNode("items")
+    m.highlight = m.top.findNode("highlight")
+    m.loadingMoreLabel = m.top.findNode("loadingMoreLabel")
+    m.statusLabel = m.top.findNode("statusLabel")
+    m.top.findNode("header").text = Tr(Locale.Library.Comments)
+    m.loadingMoreLabel.text = Tr(Locale.Library.LoadingComments)
+    ' Per-item [top, height] so scrolling doesn't re-measure labels.
+    m.itemTops = []
+    m.itemHeights = []
+    m.contentHeight = 0
+end function
+
+function OnCommentsChange() as void
+    comments = m.top.comments
+    if not IsArray(comments)
+        comments = []
+    end if
+    shown = m.itemTops.Count()
+    if comments.Count() < shown
+        ClearItems()
+        shown = 0
+    end if
+    for i = shown to comments.Count() - 1
+        AddItem(comments[i])
+    end for
+    UpdateLoadingMore()
+    UpdateStatus()
+    if m.itemTops.Count() > 0
+        SetFocusedIndex(MathUtils.Clamp(m.top.focusedIndex, 0, m.itemTops.Count() - 1))
+    end if
+end function
+
+function ClearItems() as void
+    m.items.removeChildrenIndex(m.items.getChildCount(), 0)
+    m.itemTops = []
+    m.itemHeights = []
+    m.contentHeight = 0
+    m.highlight.visible = false
+    m.top.focusedIndex = 0
+    SetScrollOffset(0)
+end function
+
+function AddItem(comment as object) as void
+    author = ""
+    text = ""
+    if IsAssociativeArray(comment)
+        author = ValidString(comment.author)
+        text = ValidString(comment.text)
+    end if
+
+    item = m.items.createChild("Group")
+    item.translation = [0, m.contentHeight]
+
+    authorLabel = item.createChild("Label")
+    authorLabel.translation = [COMMENT_PADDING_X, COMMENT_PADDING_Y]
+    authorLabel.width = COMMENT_TEXT_WIDTH
+    authorLabel.height = COMMENT_AUTHOR_HEIGHT
+    authorLabel.color = "#AAAAAAFF"
+    authorLabel.font = "font:SmallBoldSystemFont"
+    authorLabel.text = author
+
+    textLabel = item.createChild("Label")
+    textLabel.translation = [COMMENT_PADDING_X, COMMENT_PADDING_Y + COMMENT_AUTHOR_HEIGHT]
+    textLabel.width = COMMENT_TEXT_WIDTH
+    textLabel.wrap = true
+    textLabel.maxLines = COMMENT_TEXT_MAX_LINES
+    textLabel.lineSpacing = 2
+    textLabel.color = "#EBEBEBFF"
+    textLabel.font = "font:SmallSystemFont"
+    textLabel.text = text
+
+    textHeight = textLabel.boundingRect().height
+    if textHeight < COMMENT_TEXT_LINE_HEIGHT
+        textHeight = COMMENT_TEXT_LINE_HEIGHT
+    end if
+    height = COMMENT_PADDING_Y * 2 + COMMENT_AUTHOR_HEIGHT + textHeight
+
+    m.itemTops.Push(m.contentHeight)
+    m.itemHeights.Push(height)
+    m.contentHeight += height + COMMENT_GAP
+end function
+
+function OnStatusChange() as void
+    UpdateStatus()
+end function
+
+function UpdateStatus() as void
+    status = m.top.status
+    m.statusLabel.text = status
+    m.statusLabel.visible = status <> "" and m.itemTops.Count() = 0
+end function
+
+function OnLoadingMoreChange() as void
+    UpdateLoadingMore()
+end function
+
+function UpdateLoadingMore() as void
+    m.loadingMoreLabel.translation = [COMMENT_PADDING_X, m.contentHeight]
+    m.loadingMoreLabel.visible = m.top.loadingMore and m.itemTops.Count() > 0
+end function
+
+function OnMove() as void
+    count = m.itemTops.Count()
+    if count = 0
+        return
+    end if
+    SetFocusedIndex(MathUtils.Clamp(m.top.focusedIndex + m.top.move, 0, count - 1))
+end function
+
+function SetFocusedIndex(index as integer) as void
+    top = m.itemTops[index]
+    height = m.itemHeights[index]
+    m.highlight.translation = [0, top]
+    m.highlight.height = height
+    m.highlight.visible = true
+
+    ' Keep the highlighted comment in view: the first comment pins to the top; otherwise scroll just enough to
+    ' show it whole, aligning tall comments to the top so their opening lines are readable.
+    offset = m.top.scrollOffset
+    if index = 0
+        offset = 0
+    else if top < offset or height > VIEWPORT_HEIGHT
+        offset = top
+    else if top + height > offset + VIEWPORT_HEIGHT
+        offset = top + height - VIEWPORT_HEIGHT
+    end if
+    SetScrollOffset(offset)
+    if m.top.focusedIndex <> index
+        m.top.focusedIndex = index
+    end if
+end function
+
+function SetScrollOffset(offset as float) as void
+    m.list.translation = [0, -offset]
+    m.top.scrollOffset = offset
+end function

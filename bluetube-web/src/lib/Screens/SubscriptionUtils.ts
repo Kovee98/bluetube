@@ -1,13 +1,13 @@
 // Mirrors SubscriptionChannelsUtils.bs in bluetube-lib.
 
-// Each recently watched video from a channel counts like an upload 6 hours later,
-// capped at 2 days, so upload recency stays the main signal.
-const WATCH_BOOST_SECONDS = 21600;
-const MAX_WATCH_BOOST_COUNT = 8;
-
 export type ChannelForSort = {
   authorId: string;
   latestUploadTimestamp: number;
+};
+
+export type RecentUpload = {
+  videoId: string;
+  published: number;
 };
 
 export type SeenState = {
@@ -15,45 +15,72 @@ export type SeenState = {
   seen: Record<string, number>;
 };
 
-export function sortScore(channel: ChannelForSort, watchCounts?: Record<string, number>): number {
-  const latest = channel.latestUploadTimestamp;
-  if (typeof latest !== "number") return -1;
-  const count = watchCounts?.[channel.authorId];
-  if (latest <= 0 || !count || count <= 0) return latest;
-  return latest + Math.min(count, MAX_WATCH_BOOST_COUNT) * WATCH_BOOST_SECONDS;
+// Channels you watched most recently come first (watchOrder: authorId -> rank, lower is
+// more recent). Channels you haven't watched lately follow, newest upload first.
+export function sortChannels<T extends ChannelForSort>(channels: T[], watchOrder?: Record<string, number>): T[] {
+  const rank = (channel: T) => {
+    const value = watchOrder?.[channel.authorId];
+    return typeof value === "number" ? value : undefined;
+  };
+  const upload = (channel: T) =>
+    typeof channel.latestUploadTimestamp === "number" ? channel.latestUploadTimestamp : -1;
+  return [...channels].sort((a, b) => {
+    const rankA = rank(a);
+    const rankB = rank(b);
+    let order = 0;
+    if (rankA !== undefined || rankB !== undefined) {
+      if (rankA === undefined) order = 1;
+      else if (rankB === undefined) order = -1;
+      else order = rankA - rankB;
+    } else {
+      order = upload(b) - upload(a);
+    }
+    return order || (a.authorId < b.authorId ? -1 : a.authorId > b.authorId ? 1 : 0);
+  });
 }
 
-export function sortChannels<T extends ChannelForSort>(channels: T[], watchCounts?: Record<string, number>): T[] {
-  return channels
-    .map((channel) => ({ channel, score: sortScore(channel, watchCounts) }))
-    .sort((a, b) =>
-      b.score - a.score ||
-      (a.channel.authorId < b.channel.authorId ? -1 : a.channel.authorId > b.channel.authorId ? 1 : 0)
-    )
-    .map((entry) => entry.channel);
-}
-
+// Collects resume progress (videoId -> percent) and watch order (authorId -> rank, 0 is the
+// most recently watched channel) from watch history items, newest first.
 export function summarizeWatchHistory(items: any[]) {
   const progress: Record<string, number> = {};
-  const counts: Record<string, number> = {};
+  const order: Record<string, number> = {};
+  let rank = 0;
   for (const item of Array.isArray(items) ? items : []) {
     if (!item || typeof item.videoId !== "string" || !item.videoId) continue;
     const percent = item.percentDurationWatched;
     if (typeof percent === "number" && percent > 0 && !(item.videoId in progress)) {
       progress[item.videoId] = percent;
     }
-    if (typeof item.authorId === "string" && item.authorId) {
-      counts[item.authorId] = (counts[item.authorId] || 0) + 1;
+    if (typeof item.authorId === "string" && item.authorId && !(item.authorId in order)) {
+      order[item.authorId] = rank++;
     }
   }
-  return { progress, counts };
+  return { progress, order };
+}
+
+// Recent uploads newer than unseenSince that haven't been hovered yet.
+export function pendingUnseenVideoIds(
+  recentUploads: RecentUpload[] | undefined,
+  unseenSince: number | undefined,
+  hovered: Set<string>
+): string[] {
+  if (!Array.isArray(recentUploads)) return [];
+  const since = typeof unseenSince === "number" ? unseenSince : 0;
+  return recentUploads
+    .filter((upload) =>
+      typeof upload?.videoId === "string" &&
+      typeof upload.published === "number" &&
+      upload.published > since &&
+      !hovered.has(upload.videoId)
+    )
+    .map((upload) => upload.videoId);
 }
 
 // Marks channels with uploads newer than what the user has seen. Returns a compacted
 // state: "since" is a watermark below which nothing is new, and "seen" only keeps
 // channels that would otherwise look new.
 export function updateUnseen(
-  channels: (ChannelForSort & { unseen?: boolean })[],
+  channels: (ChannelForSort & { unseen?: boolean; unseenSince?: number })[],
   state: SeenState | undefined,
   now: number
 ): SeenState {
@@ -68,6 +95,8 @@ export function updateUnseen(
     const latest = channel.latestUploadTimestamp;
     const seen = typeof state.seen[channel.authorId] === "number" ? state.seen[channel.authorId] : 0;
     channel.unseen = typeof latest === "number" && latest > since && latest > seen;
+    // Uploads after this point are the ones the user hasn't seen yet.
+    channel.unseenSince = Math.max(since, seen);
     if (channel.unseen && (oldestUnseen === undefined || latest < oldestUnseen)) {
       oldestUnseen = latest;
     }
@@ -111,5 +140,27 @@ export function saveSeenState(profileId: string, state: SeenState) {
     localStorage.setItem(seenStorageKey(profileId), JSON.stringify(state));
   } catch {
     // Storage can be unavailable (private mode, quota); the dots just won't persist.
+  }
+}
+
+// The last known watch order, so the channel list is ordered before watch history loads.
+function watchOrderStorageKey(profileId: string) {
+  return `playlet.subscriptions.watchOrder.${profileId}`;
+}
+
+export function loadWatchOrder(profileId: string): Record<string, number> {
+  try {
+    const value = JSON.parse(localStorage.getItem(watchOrderStorageKey(profileId)) || "null");
+    return value && typeof value === "object" ? value : {};
+  } catch {
+    return {};
+  }
+}
+
+export function saveWatchOrder(profileId: string, order: Record<string, number>) {
+  try {
+    localStorage.setItem(watchOrderStorageKey(profileId), JSON.stringify(order));
+  } catch {
+    // Without storage the list is just reordered once watch history loads.
   }
 }

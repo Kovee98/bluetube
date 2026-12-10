@@ -15,6 +15,7 @@
         <function name="PlayVideo" />
         <function name="QueueVideo" />
         <function name="OpenVideoChannel" />
+        <function name="NoteHoveredVideo" />
     </interface>
     <children>
         <Label text="Subscriptions" translation="[90,40]" font="font:LargeBoldSystemFont" />

@@ -2,7 +2,7 @@ import "pkg:/components/Services/Invidious/InvidiousService.bs"
 import "pkg:/source/utils/SubscriptionChannelsUtils.bs"
 
 ' Recent watch history gives resume progress for channel feeds (which YouTube returns
-' without account data) and a watch-frequency signal for channel ordering. It's optional.
+' without account data) and the most recently watched channels for channel ordering. It's optional.
 const WATCH_HISTORY_PAGES = 3
 
 @job("SubscriptionWatchHistoryJob")

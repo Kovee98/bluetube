@@ -90,28 +90,62 @@ function OnVideoLikeWriteDone(event as object) as void
     end if
 end function
 
+' Comments open in a side panel on the right while the video keeps playing; the chrome hides so the panel
+' owns the remote (see OnKeyEvent). Pages load lazily as the highlight nears the end of what has loaded.
 function OpenPlayerComments() as void
     if m.top.content = invalid or ValidString(m.top.content.videoId) = "" or m.invidious = invalid
         return
     end if
-    scene = m.top.GetScene()
-    if scene.dialog <> invalid
+    if PlayerCommentsOpen()
         return
     end if
-    dialog = CreateObject("roSGNode", "StandardMessageDialog")
-    TrackPlayerActionDialog(dialog)
-    dialog.ObserveFieldScoped("buttonSelected", FuncName(OnCommentButtonSelected))
-    scene.dialog = dialog
+    HideChrome()
+    m.autoHide.control = "stop"
     m.comments = []
-    m.commentIndex = 0
+    m.commentContinuation = ""
+    m.commentsPanel.comments = []
+    m.commentsPanel.loadingMore = false
+    m.commentsPanel.status = Tr(Locale.Library.LoadingComments)
+    m.commentsPanel.visible = true
     FetchPlayerComments("")
+end function
+
+function PlayerCommentsOpen() as boolean
+    return m.commentsPanel <> invalid and m.commentsPanel.visible
+end function
+
+function HandleCommentsKey(key as string) as void
+    if key = RemoteKeys.Up
+        m.commentsPanel.move = -1
+    else if key = RemoteKeys.Down
+        m.commentsPanel.move = 1
+        LoadMoreCommentsIfNeeded()
+    else if key = RemoteKeys.Back or key = RemoteKeys.Left
+        ClosePlayerComments()
+    else if key = RemoteKeys.Play or key = RemoteKeys.PlayOnly
+        ' pause/resume beside the panel, without bringing the chrome up underneath it.
+        m.repauseAfterSeek = false
+        if m.top.state = VideoState.Playing
+            m.top.control = VideoControl.Pause
+        else
+            m.top.control = VideoControl.Resume
+            m.largePause.cancel = true
+        end if
+    end if
+end function
+
+function LoadMoreCommentsIfNeeded() as void
+    if m.commentsJob <> invalid or m.commentContinuation = "" or m.comments = invalid
+        return
+    end if
+    if m.commentsPanel.focusedIndex >= m.comments.Count() - 3
+        FetchPlayerComments(m.commentContinuation)
+    end if
 end function
 
 function FetchPlayerComments(continuation as string) as void
     m.commentContinuation = ""
-    m.actionDialog.title = Tr(Locale.Library.Comments)
-    m.actionDialog.message = [Tr(Locale.Library.LoadingComments)]
-    m.actionDialog.buttons = [Tr(Locale.Buttons.Cancel)]
+    m.commentsPanel.loadingMore = continuation <> ""
     m.commentsJob = JobSystem.CreateCallback(OnPlayerCommentsLoaded)
     JobSystem.QueueJob(m.jobQueue, Jobs.VideoCommentsJob, {
         videoId: m.top.content.videoId
@@ -141,98 +175,39 @@ function OnPlayerCommentsLoaded(event as object) as void
     end if
     JobSystem.UnobserveCallback(callback)
     m.commentsJob = invalid
-    sceneDialog = m.top.GetScene().dialog
-    if m.actionDialog = invalid or sceneDialog = invalid or not sceneDialog.IsSameNode(m.actionDialog)
+    if not PlayerCommentsOpen() or m.comments = invalid
         return
     end if
+    m.commentsPanel.loadingMore = false
     info = event.GetInfo()
     if info.success and IsAssociativeArray(info.data)
-        if info.data.comments.Count() > 0
-            m.commentIndex = m.comments.Count()
-            m.comments.Append(info.data.comments)
-            m.commentContinuation = info.data.continuation
-            PaintPlayerComment()
-        else if m.comments.Count() > 0
-            PaintPlayerComment()
-        else
-            m.actionDialog.message = [Tr(Locale.Library.EmptyComments)]
+        comments = ValidArray(info.data.comments)
+        if comments.Count() > 0
+            m.comments.Append(comments)
+            m.commentContinuation = ValidString(info.data.continuation)
+            m.commentsPanel.comments = m.comments
+            ' a short page (or one landing while the highlight is already near the end) chains on.
+            LoadMoreCommentsIfNeeded()
+        else if m.comments.Count() = 0
+            m.commentsPanel.status = Tr(Locale.Library.EmptyComments)
         end if
-    else
-        m.actionDialog.message = [Tr(Locale.Library.CommentsFailed)]
+    else if m.comments.Count() = 0
+        m.commentsPanel.status = Tr(Locale.Library.CommentsFailed)
     end if
 end function
 
-function PaintPlayerComment() as void
-    comment = m.comments[m.commentIndex]
-    m.actionDialog.title = `${Tr(Locale.Library.Comments)} (${m.commentIndex + 1})`
-    m.actionDialog.message = [comment.author, comment.text]
-    m.commentButtons = ["close"]
-    buttons = [Tr(Locale.Buttons.OK)]
-    if m.commentIndex > 0
-        m.commentButtons.Push("previous")
-        buttons.Push(Tr(Locale.Library.PreviousComment))
-    end if
-    if m.commentIndex + 1 < m.comments.Count() or m.commentContinuation <> ""
-        m.commentButtons.Push("next")
-        buttons.Push(Tr(Locale.Library.NextComment))
-    end if
-    m.actionDialog.buttons = buttons
-end function
-
-function OnCommentButtonSelected(event as object) as void
-    if m.actionDialog = invalid or not m.actionDialog.IsSameNode(event.GetRoSGNode())
-        return
-    end if
-    index = event.GetData()
-    if index = 0
-        ClosePlayerActionDialog()
-    else if m.commentsJob = invalid and m.commentButtons <> invalid and index > 0 and index < m.commentButtons.Count()
-        if m.commentButtons[index] = "previous"
-            m.commentIndex -= 1
-            PaintPlayerComment()
-        else if m.commentIndex + 1 < m.comments.Count()
-            m.commentIndex += 1
-            PaintPlayerComment()
-        else if m.commentContinuation <> ""
-            FetchPlayerComments(m.commentContinuation)
-        end if
-    end if
-end function
-
-function TrackPlayerActionDialog(dialog as object) as void
-    m.actionDialog = dialog
-    dialog.ObserveFieldScoped("wasClosed", FuncName(OnPlayerActionDialogClosed))
-    m.autoHide.control = "stop"
-end function
-
-function OnPlayerActionDialogClosed(event as object) as void
-    if m.actionDialog <> invalid and m.actionDialog.IsSameNode(event.GetRoSGNode())
-        ReleasePlayerActionDialog()
-    end if
-end function
-
-function ReleasePlayerActionDialog() as void
-    if m.actionDialog <> invalid
-        m.actionDialog.UnobserveFieldScoped("wasClosed")
-        m.actionDialog.UnobserveFieldScoped("buttonSelected")
-        m.actionDialog = invalid
-    end if
+function ClosePlayerComments() as void
     if m.commentsJob <> invalid
         JobSystem.UnobserveCallback(m.commentsJob)
         m.commentsJob.cancel = true
         m.commentsJob = invalid
     end if
     m.comments = invalid
-    m.commentButtons = invalid
-    if not m.onCloseCalled and m.container.fullscreen
-        ArmAutoHide()
-    end if
-end function
-
-function ClosePlayerActionDialog() as void
-    if m.actionDialog <> invalid
-        dialog = m.actionDialog
-        ReleasePlayerActionDialog()
-        dialog.close = true
+    m.commentContinuation = ""
+    if m.commentsPanel <> invalid and m.commentsPanel.visible
+        m.commentsPanel.visible = false
+        m.commentsPanel.comments = []
+        m.commentsPanel.loadingMore = false
+        m.commentsPanel.status = ""
     end if
 end function

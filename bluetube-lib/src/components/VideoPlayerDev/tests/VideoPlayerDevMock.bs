@@ -98,6 +98,7 @@ function TestSetup() as void
     ' the children survive across tests too: clear what a previous test's transport or live content left.
     m.transportTimer.control = "none"
     m.trickPlayBar.isLive = false
+    ClosePlayerComments()
 end function
 
 function OnTestNudge() as void
@@ -283,6 +284,7 @@ function TestSnapshot() as object
         buttonRowVisible: m.buttonRow.visible
         barPositionMs: m.trickPlayBar.positionMs
         spinnerMode: m.spinner.mode
+        commentsOpen: PlayerCommentsOpen()
         brain: TestBrainSnapshot()
     }
 end function

@@ -15,10 +15,12 @@ function ExecuteJob() as void
         return
     end if
     uploads = {}
+    recent = {}
     for each channel in channels
         if IsNumber(channel.latestUploadTimestamp) and channel.latestUploadTimestamp >= 0
             uploads[channel.authorId] = channel.latestUploadTimestamp
+            recent[channel.authorId] = ValidArray(channel.recentUploads)
         end if
     end for
-    JobSuccessData({ uploads: uploads, incomplete: incomplete })
+    JobSuccessData({ uploads: uploads, recent: recent, incomplete: incomplete })
 end function

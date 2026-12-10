@@ -26,7 +26,7 @@ const FEED_CACHE_SECONDS = 600
 const PREFETCH_DISTANCE = 2
 const PREFETCH_THUMBNAILS_PER_FEED = 6
 const PREFETCH_POSTER_COUNT = 24
-' Watch history (progress bars and watch counts) is reloaded at most this often.
+' Watch history (progress bars and channel order) is reloaded at most this often.
 const WATCH_HISTORY_CACHE_SECONDS = 600
 
 function Init()
@@ -41,7 +41,14 @@ function Init()
     m.feedCache = {}
     m.channelUploads = {}
     m.watchProgress = {}
-    m.watchCounts = {}
+    m.watchOrder = {}
+    ' Channels watched since the last watch history request, newest last.
+    m.watchedSinceHistory = []
+    m.nowPlayingVideoId = ""
+    ' Newest uploads per channel ([{ videoId, published }]) and the videos hovered in the grid,
+    ' which together decide when a channel's unseen dot clears.
+    m.recentUploads = {}
+    m.hoveredVideos = {}
     m.historyLoadedAt = invalid
     m.seenState = invalid
     m.uploadDatesJob = invalid
@@ -66,12 +73,16 @@ function OnNodeReady()
     SetNavigation(m.refreshButton, RemoteKeys.Left, m.channels)
     SetNavigation(m.refreshButton, RemoteKeys.Down, m.grid)
     m.grid.ObserveField("itemFocused", FuncName(OnItemFocused))
+    m.grid.ObserveField("focusedChild", FuncName(OnGridFocusChange))
     m.grid.ObserveField("itemSelected", FuncName(OnItemSelected))
     m.channels.ObserveField("itemFocused", FuncName(OnChannelFocused))
     m.top.ObserveField("onError", FuncName(OnFeedError))
     m.refreshButton.ObserveField("buttonSelected", FuncName(OnRefreshSelected))
     m.profilesService.ObserveField("currentProfileChanged", FuncName(OnProfileChanged))
     m.top.ObserveField("visible", FuncName(OnVisibleChange))
+    if m.videoQueue <> invalid
+        m.videoQueue.ObserveField("nowPlaying", FuncName(OnNowPlayingChange))
+    end if
     InitializeLongPress(["OK", "options"])
     Refresh(invalid)
 end function
@@ -169,10 +180,13 @@ function Refresh(_unused as dynamic) as void
         m.selectedChannelTitle = ""
         m.channelUploads = SubscriptionChannelsUtils.LoadUploadDatesCache(profileId)
         m.seenState = invalid
+        m.recentUploads = {}
+        m.hoveredVideos = {}
         ClearFeedCache()
         CancelHistoryLoad()
         m.watchProgress = {}
-        m.watchCounts = {}
+        m.watchOrder = SubscriptionChannelsUtils.LoadWatchOrderCache(profileId)
+        m.watchedSinceHistory = []
         m.historyLoadedAt = invalid
         m.settingChannels = true
         content = CreateObject("roSGNode", "ContentNode")
@@ -185,6 +199,7 @@ function Refresh(_unused as dynamic) as void
     end if
     m.channelsStatus.text = ""
     m.channels.visible = false
+    NoteNowPlaying()
     RefreshFeed()
     if not m.top.focusable or not m.top.visible
         return
@@ -192,8 +207,39 @@ function Refresh(_unused as dynamic) as void
     m.channels.visible = true
     m.channelsStatus.text = Tr(Locale.Subscriptions.Loading)
     m.channelsJob = JobSystem.CreateCallback(OnChannelsLoaded)
-    JobSystem.QueueJob(m.jobQueue, Jobs.SubscriptionChannelsJob, { invidious: m.invidious, watchCounts: m.watchCounts, knownUploads: m.channelUploads }, m.channelsJob)
+    JobSystem.QueueJob(m.jobQueue, Jobs.SubscriptionChannelsJob, { invidious: m.invidious, watchOrder: m.watchOrder, knownUploads: m.channelUploads }, m.channelsJob)
     LoadWatchHistory()
+end function
+
+' Moves the channel of the video that is playing to the top right away, without waiting
+' for the next watch history load.
+function OnNowPlayingChange()
+    if NoteNowPlaying()
+        ResortChannels()
+    end if
+end function
+
+function NoteNowPlaying() as boolean
+    if m.videoQueue = invalid or not IsString(m.channelProfileId)
+        return false
+    end if
+    node = m.videoQueue.nowPlaying
+    if node = invalid
+        return false
+    end if
+    videoId = ValidString(node.videoId)
+    authorId = ValidString(node.authorId)
+    ' The channel may only be known once the video's metadata loads; retried on the next refresh.
+    if videoId = "" or authorId = "" or videoId = m.nowPlayingVideoId
+        return false
+    end if
+    m.nowPlayingVideoId = videoId
+    m.watchedSinceHistory.Push(authorId)
+    if not SubscriptionChannelsUtils.MarkWatched(m.watchOrder, authorId)
+        return false
+    end if
+    SubscriptionChannelsUtils.SaveWatchOrderCache(m.channelProfileId, m.watchOrder)
+    return true
 end function
 
 ' Runs alongside the channel list so neither waits for the other.
@@ -204,6 +250,7 @@ function LoadWatchHistory() as void
     if m.historyLoadedAt <> invalid and TimeUtils.Now().AsSeconds() - m.historyLoadedAt < WATCH_HISTORY_CACHE_SECONDS
         return
     end if
+    m.watchedSinceHistory = []
     m.historyJob = JobSystem.CreateCallback(OnWatchHistoryLoaded)
     JobSystem.QueueJob(m.jobQueue, Jobs.SubscriptionWatchHistoryJob, { invidious: m.invidious }, m.historyJob)
 end function
@@ -220,13 +267,18 @@ function OnWatchHistoryLoaded(event as object) as void
     end if
     m.historyLoadedAt = TimeUtils.Now().AsSeconds()
     m.watchProgress = ValidAssociativeArray(info.data.progress)
-    m.watchCounts = ValidAssociativeArray(info.data.counts)
+    m.watchOrder = ValidAssociativeArray(info.data.order)
+    ' Videos started while the history was loading may be missing from it.
+    for each authorId in m.watchedSinceHistory
+        SubscriptionChannelsUtils.MarkWatched(m.watchOrder, authorId)
+    end for
+    SubscriptionChannelsUtils.SaveWatchOrderCache(m.channelProfileId, m.watchOrder)
     ApplyWatchProgressToGrid()
     ResortChannels()
 end function
 
-' Applies new watch counts to the channel order, unless the user is browsing the
-' channel list (then the new order is used on the next load).
+' Applies the latest watch order to the channel list, unless the user is browsing it
+' (then the new order is used on the next load).
 function ResortChannels() as void
     content = m.channels.content
     if content = invalid or content.GetChildCount() < 3 or m.channelsJob <> invalid
@@ -241,7 +293,7 @@ function ResortChannels() as void
     for each item in items
         entries.Push({ authorId: item.id, latestUploadTimestamp: item.latestUploadTimestamp, node: item })
     end for
-    sorted = SubscriptionChannelsUtils.Sort(entries, m.watchCounts)
+    sorted = SubscriptionChannelsUtils.Sort(entries, m.watchOrder)
     changed = false
     for index = 0 to sorted.Count() - 1
         if sorted[index].authorId <> items[index].id
@@ -306,6 +358,7 @@ function OnChannelsLoaded(event as object) as void
         item.AddFields({
             latestUploadTimestamp: latest
             unseen: ValidBool(channel.unseen)
+            unseenSince: ValidInt(channel.unseenSince)
         })
         if item.title = ""
             item.title = channel.authorId
@@ -318,9 +371,6 @@ function OnChannelsLoaded(event as object) as void
     m.channels.content = content
     m.channels.jumpToItem = selectedIndex
     m.settingChannels = false
-    if m.channels.IsInFocusChain()
-        MarkChannelSeen(content.GetChild(selectedIndex))
-    end if
     m.channelsStatus.text = ""
     LoadUploadDates()
     if selectedIndex = 0 and m.selectedChannelId <> ""
@@ -361,6 +411,10 @@ function OnUploadDatesLoaded(event as object) as void
         return
     end if
     uploads = ValidAssociativeArray(info.data.uploads)
+    recent = ValidAssociativeArray(info.data.recent)
+    for each authorId in recent
+        m.recentUploads[authorId] = recent[authorId]
+    end for
     content = m.channels.content
     if content = invalid
         return
@@ -380,10 +434,10 @@ function OnUploadDatesLoaded(event as object) as void
     SaveSeenState()
     for index = 0 to items.Count() - 1
         items[index].unseen = ValidBool(channels[index].unseen)
+        items[index].unseenSince = ValidInt(channels[index].unseenSince)
+        ' Videos hovered before the dates arrived still count.
+        UpdateChannelSeen(items[index], false, false)
     end for
-    if m.channels.IsInFocusChain()
-        MarkChannelSeen(content.GetChild(m.channels.itemFocused))
-    end if
     SubscriptionChannelsUtils.SaveUploadDatesCache(m.channelProfileId, m.channelUploads)
     if info.data.incomplete = true
         m.channelsStatus.text = Tr(Locale.Subscriptions.UploadDatesIncomplete)
@@ -424,12 +478,86 @@ function MarkChannelSeen(item as dynamic) as void
     end if
 end function
 
+' Clears a channel's unseen dot once every new upload from it has been hovered in the grid.
+' hovered: one of the channel's videos was just hovered. inOwnFeed: the channel's own feed is
+' showing, so new uploads missing from it (e.g. Shorts, which the grid never shows) can't be
+' hovered and don't count.
+function UpdateChannelSeen(item as dynamic, hovered as boolean, inOwnFeed as boolean) as void
+    if item = invalid or not ValidBool(item.unseen)
+        return
+    end if
+    recent = m.recentUploads[item.id]
+    if not IsArray(recent)
+        if m.uploadDatesJob <> invalid or not hovered
+            return
+        end if
+        ' Which videos are new is unknown (the lookup failed), so any hovered video counts.
+        MarkChannelSeen(item)
+        return
+    end if
+    pending = SubscriptionChannelsUtils.PendingUnseenVideoIds(recent, item.unseenSince, m.hoveredVideos)
+    if pending.Count() > 0 and hovered and inOwnFeed and m.loadJob = invalid
+        shown = {}
+        for each video in m.grid.content.GetChildren(-1, 0)
+            shown[ValidString(video.videoId)] = true
+        end for
+        remaining = []
+        for each videoId in pending
+            if shown.DoesExist(videoId)
+                remaining.Push(videoId)
+            end if
+        end for
+        pending = remaining
+    end if
+    if pending.Count() = 0
+        MarkChannelSeen(item)
+    end if
+end function
+
+function FindChannelItem(authorId as string) as dynamic
+    content = m.channels.content
+    if content = invalid or authorId = ""
+        return invalid
+    end if
+    for index = 1 to content.GetChildCount() - 1
+        item = content.GetChild(index)
+        if item.id = authorId
+            return item
+        end if
+    end for
+    return invalid
+end function
+
+function NoteHoveredVideo(video as dynamic) as void
+    if video = invalid
+        return
+    end if
+    videoId = ValidString(video.videoId)
+    if videoId <> ""
+        m.hoveredVideos[videoId] = true
+    end if
+    authorId = ValidString(video.authorId)
+    if authorId = ""
+        authorId = m.selectedChannelId
+    end if
+    UpdateChannelSeen(FindChannelItem(authorId), true, authorId = m.selectedChannelId)
+end function
+
+function NoteFocusedVideo() as void
+    if m.grid.HasFocus() and m.grid.content <> invalid
+        NoteHoveredVideo(m.grid.content.GetChild(m.grid.itemFocused))
+    end if
+end function
+
+function OnGridFocusChange()
+    NoteFocusedVideo()
+end function
+
 function OnChannelFocused() as void
     if m.settingChannels
         return
     end if
     item = m.channels.content.GetChild(m.channels.itemFocused)
-    MarkChannelSeen(item)
     if item <> invalid and item.id <> m.selectedChannelId
         m.selectedChannelId = item.id
         m.selectedChannelTitle = item.title
@@ -708,6 +836,7 @@ function OnFeedError()
 end function
 
 function OnItemFocused()
+    NoteFocusedVideo()
     if m.grid.itemFocused >= m.grid.content.GetChildCount() - 6
         LoadNextPage()
     end if

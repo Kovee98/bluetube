@@ -15,18 +15,22 @@
   import { getVideoThumbnailUrl } from "lib/VideoFeed/ThumbnailUrl";
   import {
     loadSeenState,
+    loadWatchOrder,
     markSeen,
+    pendingUnseenVideoIds,
     saveSeenState,
+    saveWatchOrder,
     sortChannels,
     summarizeWatchHistory,
     updateUnseen,
+    type RecentUpload,
     type SeenState,
   } from "./SubscriptionUtils";
   import UserIcon from "../../assets/user.svg.svelte";
   import SubscriptionsIcon from "../../assets/subscriptions-icon.svg.svelte";
 
   const WATCH_HISTORY_PAGES = 3;
-  // Watch history (progress bars and watch counts) is reloaded at most this often.
+  // Watch history (progress bars and channel order) is reloaded at most this often.
   const WATCH_HISTORY_CACHE_MS = 600_000;
   const PREFETCH_DISTANCE = 2;
   const PREFETCH_THUMBNAILS_PER_FEED = 6;
@@ -38,7 +42,10 @@
     author: string;
     thumbnailUrl: string;
     latestUploadTimestamp: number;
+    // Newest uploads, or undefined when the lookup failed.
+    recentUploads?: RecentUpload[];
     unseen?: boolean;
+    unseenSince?: number;
   };
   let channels: SubscriptionChannel[] = [];
   let selectedChannelId = "";
@@ -46,7 +53,9 @@
   let channelsError = false;
   let uploadDatesIncomplete = false;
   let watchProgress: Record<string, number> = {};
-  let watchCounts: Record<string, number> = {};
+  let watchOrder: Record<string, number> = {};
+  // Videos hovered in the grid; a channel's dot clears once all its new videos are hovered.
+  let hoveredVideos = new Set<string>();
   let historyKey = "";
   let historyLoadedAt = 0;
   let historyLoading = false;
@@ -112,7 +121,7 @@
     uploadDatesIncomplete = false;
     channelsLoading = !!context;
     if (!context) return;
-    ensureWatchHistory(context, forceHistory);
+    ensureWatchHistory(context, profileId, forceHistory);
     const items = new Map<string, SubscriptionChannel>();
     const continuations = new Set<string>();
     let continuation = "";
@@ -137,6 +146,7 @@
               thumbnailUrl: channelThumbnail(channel.authorThumbnails),
               latestUploadTimestamp: typeof channel.latestUploadTimestamp === "number"
                 ? channel.latestUploadTimestamp : -1,
+              recentUploads: Array.isArray(channel.recentUploads) ? channel.recentUploads : undefined,
             });
           }
         }
@@ -146,20 +156,18 @@
         }
         continuations.add(continuation);
       } while (continuation);
-      // Uses the last known watch counts; fresh history re-sorts the list when it arrives.
-      const loaded = sortChannels([...items.values()], watchCounts);
+      // Uses the last known watch order; fresh history re-sorts the list when it arrives.
+      const loaded = sortChannels([...items.values()], watchOrder);
       if (seenProfileId !== profileId) {
         seenProfileId = profileId;
         seenState = loadSeenState(profileId);
+        hoveredVideos = new Set();
       }
       seenState = updateUnseen(loaded, seenState, Math.floor(Date.now() / 1000));
       channels = loaded;
       uploadDatesIncomplete = incomplete;
       if (selectedChannelId && !items.has(selectedChannelId)) {
         selectedChannelId = "";
-      }
-      if (selectedChannelId) {
-        markChannelSeen(selectedChannelId);
       }
       saveSeenState(profileId, seenState);
       schedulePrefetch();
@@ -173,13 +181,13 @@
   }
 
   // Loads watch history alongside the channel list, so the list never waits for it.
-  function ensureWatchHistory(key: string, force: boolean) {
+  function ensureWatchHistory(key: string, profileId: string, force: boolean) {
     if (key !== historyKey) {
       historyKey = key;
       historyRequestId++;
       historyLoading = false;
       historyLoadedAt = 0;
-      watchCounts = {};
+      watchOrder = loadWatchOrder(profileId);
       watchProgress = {};
     }
     if (!force && (historyLoading || Date.now() - historyLoadedAt < WATCH_HISTORY_CACHE_MS)) {
@@ -192,23 +200,24 @@
       historyLoading = false;
       historyLoadedAt = Date.now();
       watchProgress = history.progress;
-      watchCounts = history.counts;
+      watchOrder = history.order;
+      saveWatchOrder(profileId, watchOrder);
       resortChannels();
     });
   }
 
-  // Applies new watch counts to the channel order, unless the user is browsing the
+  // Applies the latest watch order to the channel list, unless the user is browsing the
   // channel list (then the new order is used on the next load).
   function resortChannels() {
     if (navHovered || navFocused || channels.length < 2) return;
-    const sorted = sortChannels(channels, watchCounts);
+    const sorted = sortChannels(channels, watchOrder);
     if (sorted.every((channel, index) => channel === channels[index])) return;
     channels = sorted;
     schedulePrefetch();
   }
 
   // Watch history supplies resume progress for channel feeds (which are fetched without the
-  // account) and how often each channel is watched. It is optional, so failures are ignored.
+  // account) and which channels were watched most recently. It is optional, so failures are ignored.
   async function loadWatchHistory() {
     const items = [];
     let continuation = "";
@@ -248,8 +257,29 @@
     }
   }
 
+  // Hovering a video counts as seeing it. The channel's own feed never shows some uploads
+  // (e.g. Shorts), so those don't have to be hovered there.
+  function onVideoHover(video: any, shownVideos: any[], loading: boolean) {
+    if (typeof video?.videoId === "string" && video.videoId) {
+      hoveredVideos.add(video.videoId);
+    }
+    const authorId = typeof video?.authorId === "string" && video.authorId ? video.authorId : selectedChannelId;
+    const channel = channels.find((channel) => channel.authorId === authorId);
+    if (!channel?.unseen) return;
+    if (!channel.recentUploads) {
+      // Which videos are new is unknown (the lookup failed), so any hovered video counts.
+      markChannelSeen(authorId);
+      return;
+    }
+    let pending = pendingUnseenVideoIds(channel.recentUploads, channel.unseenSince, hoveredVideos);
+    if (pending.length && authorId === selectedChannelId && !loading) {
+      const shown = new Set(shownVideos.map((shownVideo) => shownVideo?.videoId));
+      pending = pending.filter((videoId) => shown.has(videoId));
+    }
+    if (!pending.length) markChannelSeen(authorId);
+  }
+
   function selectChannel(id: string) {
-    markChannelSeen(id);
     if (selectedChannelId === id) return;
     selectedChannelId = id;
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -407,6 +437,7 @@
               cacheKey={feedCacheKey(selectedChannelId)}
               latestUploadTimestamp={selectedChannel?.latestUploadTimestamp}
               {watchProgress}
+              {onVideoHover}
               showStatus
               layout="grid"
               emptyMessage={selectedChannelId

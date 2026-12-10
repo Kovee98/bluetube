@@ -111,5 +111,6 @@
         </Group>
         <LoadBufferSpinner id="spinner" />
         <LargePause id="largePause" />
+        <CommentsPanel id="commentsPanel" translation="[800, 0]" visible="false" />
     </children>
 </component>

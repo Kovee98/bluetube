@@ -312,16 +312,18 @@ channel, and bookmark actions. Unlike Home's horizontal rows, Subscriptions uses
 a three-column, vertically scrolling grid on Roku and a responsive video grid on
 the web. A second sidebar, between the main navigation and the video grid, lists
 **All** followed by the selected profile's subscribed channels with their logos.
-Channels are ordered by most recent upload, with a small boost for channels you
-watch often: each recently watched video from a channel (from the last few pages
-of YouTube watch history) counts like an upload six hours later, capped at two days,
-so upload recency stays the main signal. Channels without uploads appear at the bottom.
+Channels are ordered by when you last watched them, most recent at the top, so the
+channels you follow most closely are always a short scroll away. The order comes from
+the last few pages of YouTube watch history and is remembered per profile; playing a
+video from a channel moves it to the top right away. Channels you have not watched
+recently follow, ordered by most recent upload, and channels without uploads appear at the bottom.
 Upload dates come from YouTube's public channel feeds and are cached for five
 minutes. On Roku, the channel list appears right away using the last known upload
 dates (remembered per profile across restarts); fresh dates load in the background,
 then the dots update and the list re-sorts (unless you are browsing it at that moment).
 On the web, the first load may take longer for accounts with many subscriptions.
-If a date cannot be checked, that channel keeps its last known date (or appears last)
+If a date cannot be checked, that channel keeps its last known date (or appears after
+the other unwatched channels)
 and a warning offers a retry.
 Focus a channel with the Roku remote (or hover, focus, or click it on the web) to show that
 channel's uploads, newest first. **All** restores the combined subscription feed, sorted
@@ -331,13 +333,17 @@ videos repeated across pages are shown once. Shorts are left out of the YouTube
 subscription feed, regardless of the "Disable Shorts" preference.
 Moving down the grid loads more videos; the web also offers **Load more**.
 
-A blue dot next to a channel marks uploads you have not seen yet; it clears when
-the channel is focused (or hovered on the web). Seen state is stored per profile and
+A blue dot next to a channel marks uploads you have not seen yet. Selecting the channel
+does not clear it; the dot stays until you have focused (or hovered on the web) each of
+its new videos in the grid, either in the channel's own feed or in **All**. New Shorts,
+which the grid leaves out, don't keep the dot lit once the channel's feed has loaded.
+If the channel's recent uploads could not be checked, focusing any of its videos clears
+the dot. Seen state is stored per profile and
 per device (Roku registry, browser local storage). The first time the tab loads,
 nothing is marked as new. Channel feeds are fetched without the account, so their
 red watch-progress bars come from the profile's recent watch history instead.
 Watch history loads alongside the channel list, so it never delays it. The list first
-uses the previous watch counts, then re-sorts when fresh history arrives (unless you
+uses the previous watch order, then re-sorts when fresh history arrives (unless you
 are browsing the list at that moment). History is reloaded at most every ten minutes.
 
 To make switching channels instant, loaded channel feeds are cached for ten minutes
@@ -355,10 +361,11 @@ to the channel list, and another Left returns to the main navigation.
 
 To smoke-test, check the tab signed out, signed in, after switching profiles, and
 with an expired session. Verify the sidebar includes channels even when they have
-no recent uploads, logos have a fallback when unavailable, and channel order reflects
-the latest upload across the complete list. Focus two different channels, check newest-first
-ordering and pagination within each channel, then return to All. Check that a channel with a
-new upload shows a dot that clears on focus, that partly watched videos show a progress bar
+no recent uploads, logos have a fallback when unavailable, and recently watched channels
+are listed first (playing a video from another channel moves it to the top). Focus two
+different channels, check newest-first ordering and pagination within each channel, then
+return to All. Check that a channel with a new upload keeps its dot while the channel is
+selected and clears it only after its new videos are focused, that partly watched videos show a progress bar
 in channel feeds, and that moving back to a neighboring channel shows its videos immediately.
 Verify playback/queue actions, refresh
 after a subscription change, and disable Subscriptions in Home's layout to confirm

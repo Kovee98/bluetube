@@ -94,6 +94,7 @@ function Initialize()
     m.trickPlayBar = m.top.findNode("trickPlayBar")
     m.spinner = m.top.findNode("spinner")
     m.largePause = m.top.findNode("largePause")
+    m.commentsPanel = m.top.findNode("commentsPanel")
     m.buttonRow = m.top.findNode("buttonRow")
     m.fullScreenHint = m.top.findNode("fullScreenHint")
 
@@ -329,6 +330,15 @@ end function
 ' Key router — route intent, hold no behavior.
 '===============================================================================
 function OnKeyEvent(key as string, press as boolean) as boolean
+    ' The comments panel owns the remote while it is open; the player keys underneath are inert apart from the
+    ' SponsorBlock "Press OK to skip" notice, which stays actionable.
+    if PlayerCommentsOpen()
+        if press and not (key = RemoteKeys.Ok and TrySponsorBlockSkip())
+            HandleCommentsKey(key)
+        end if
+        return true
+    end if
+
     ' The SponsorBlock manual-skip notice outranks the focus tiers: while it is armed and on screen, OK does
     ' what the notice says (skip) no matter which tier holds focus, and Back dismisses the notice (the escape
     ' hatch for "I don't want to skip") instead of acting on the player.
@@ -580,7 +590,7 @@ function ActivateButton(index as integer) as void
         VideoQueueUtils.ToggleVideoPictureInPicture(m.videoQueue)
     end if
     SyncFocus()
-    if m.container.fullscreen and m.actionDialog = invalid and m.chromeMode = ChromeMode.Shown
+    if m.container.fullscreen and not PlayerCommentsOpen() and m.chromeMode = ChromeMode.Shown
         ArmAutoHide()
     end if
 end function
@@ -651,6 +661,10 @@ end function
 function ShowChrome(instant = false as boolean) as void
     ' no chrome at all while minimized.
     if not m.container.fullscreen
+        return
+    end if
+    ' the comments panel sits on top and owns the remote; the chrome stays down until it closes.
+    if PlayerCommentsOpen()
         return
     end if
     ' no chrome before the first frame either: the loading overlay (title + spinner) owns the screen, and the
@@ -1032,7 +1046,7 @@ function OnFullScreenChange() as void
     end if
     fullscreen = m.container.fullscreen
     if not fullscreen
-        ClosePlayerActionDialog()
+        ClosePlayerComments()
     end if
     LogDebug("fullscreen ->", fullscreen)
     ' the SponsorBlock notification rides with the player: hidden while minimized, shown when full.
@@ -1177,6 +1191,8 @@ function StartVideoContentJob(videoContentNode as object)
         m.videoContentJob.cancel = true
     end if
 
+    ' the open comments belong to the previous video.
+    ClosePlayerComments()
     m.top.content = videoContentNode
     LoadVideoLikeStatus(ValidString(videoContentNode.videoId))
     m.top.content.ObserveField("title", FuncName(OnContentMetaChange))
@@ -1541,7 +1557,7 @@ function OnClose() as void
         return
     end if
     m.onCloseCalled = true
-    ClosePlayerActionDialog()
+    ClosePlayerComments()
     m.top.previousPlayer = invalid
     m.playbackTelemetry.SendSummary()
 

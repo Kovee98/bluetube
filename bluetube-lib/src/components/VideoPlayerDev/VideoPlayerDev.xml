@@ -122,5 +122,9 @@
         <!-- Coordinator pulses `trigger` only on an explicit pause-from-playing, `cancel` on resume. Not chrome-gated. -->
         <LargePause id="largePause" />
 
+        <!-- ===================== CommentsPanel (right-side comments; topmost, OUTSIDE Chrome) ===================== -->
+        <!-- Opened from the Comments button; chrome hides while it is open and the coordinator routes keys to it. -->
+        <CommentsPanel id="commentsPanel" translation="[800, 0]" visible="false" />
+
     </children>
 </component>

@@ -46,6 +46,8 @@ with YouTube or Google.
 
 On Roku, press **Up** to reveal the playback controls and **Up** again to focus
 the button row: captions, comments, play/pause, like, and picture-in-picture.
+Comments open in a panel on the right while the video keeps playing; scroll with
+**Up**/**Down** and close it with **Back**.
 
 ### Cast from phone
 

@@ -924,6 +924,35 @@ namespace Tests
             m.assertEqual(m.top.control, controlBefore)
         end function
 
+        ' Comments open in the right-side panel: the chrome hides, the panel owns the remote (Down scrolls
+        ' instead of moving player focus, Play pauses without the chrome), and Back closes only the panel.
+        @it("the Comments button opens the side panel, which owns the remote until Back closes it")
+        function _()
+            m.top.callFunc("TestBindContent", "test-video")
+            m.top.callFunc("TestKey", RemoteKeys.Up, true)
+            m.top.callFunc("TestKey", RemoteKeys.Up, true)
+            m.top.callFunc("TestKey", RemoteKeys.Left, true) ' play/pause -> comments
+            m.assertEqual(m.Snap().focusedButton, PlayerCoordinatorLogic.PlayerButton.Comments)
+            m.top.callFunc("TestKey", RemoteKeys.Ok, true)
+            snap = m.Snap()
+            m.assertTrue(snap.commentsOpen)
+            m.assertFalse(snap.chromeShown, "the chrome hides behind the panel")
+            m.assertTrue(m.top.findNode("commentsPanel").visible)
+
+            m.assertTrue(m.top.callFunc("TestKey", RemoteKeys.Down, true))
+            m.assertTrue(m.top.callFunc("TestKey", RemoteKeys.Down, false))
+            m.assertFalse(m.Snap().chromeShown, "Down scrolls the panel, not the player")
+            m.top.callFunc("TestKey", RemoteKeys.Play, true)
+            snap = m.Snap()
+            m.assertEqual(snap.control, VideoControl.Pause)
+            m.assertFalse(snap.chromeShown, "pausing beside the panel keeps the chrome down")
+
+            m.assertTrue(m.top.callFunc("TestKey", RemoteKeys.Back, true))
+            m.assertFalse(m.Snap().commentsOpen)
+            m.assertFalse(m.top.findNode("commentsPanel").visible)
+            m.assertFalse(m.top.videoQueue.closePlayer, "Back closed only the panel")
+        end function
+
         ' Up at the top tier (the buttons) has nowhere to go; the press must still visibly land — it pulses
         ' (nudges) the focused button instead of being swallowed.
         @it("Up at the buttons tier nudges the focused button instead of moving focus")

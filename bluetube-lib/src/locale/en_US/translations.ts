@@ -1505,14 +1505,6 @@
     <translation>Could not load comments. Try again later.</translation>
 </message>
 <message>
-    <source>Previous</source>
-    <translation>Previous</translation>
-</message>
-<message>
-    <source>Next</source>
-    <translation>Next</translation>
-</message>
-<message>
     <source>Turn captions on</source>
     <translation>Turn captions on</translation>
 </message>

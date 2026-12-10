@@ -1,0 +1,39 @@
+<component name="CommentsPanel" extends="Group">
+    <!-- Comments side panel along the right edge of the player; the video keeps playing beside it. It never takes
+         focus: the player routes Up/Down to `move` and owns loading, so this only lays out and scrolls. Comments
+         stack as wrapped labels in a clipped viewport, and moving the highlight scrolls the list so the
+         highlighted comment stays in view. -->
+    <interface>
+        <!-- [{ author, text }]. A longer array appends items; anything else rebuilds the list. -->
+        <field id="comments" type="array" onChange="OnCommentsChange" />
+        <!-- Shown in place of the list while there are no comments (loading, empty, failed). -->
+        <field id="status" type="string" onChange="OnStatusChange" />
+        <!-- Shows a loading row under the last comment while the next page loads. -->
+        <field id="loadingMore" type="boolean" onChange="OnLoadingMoreChange" />
+        <!-- Moves the highlight by this many comments (clamped). -->
+        <field id="move" type="integer" alwaysNotify="true" onChange="OnMove" />
+        <!-- read-only: the highlighted comment. -->
+        <field id="focusedIndex" type="integer" value="0" />
+        <!-- read-only: how far the list is scrolled, in pixels. -->
+        <field id="scrollOffset" type="float" value="0" />
+    </interface>
+    <children>
+        <Rectangle id="background" width="480" height="720" color="0x0F0F0FEB" />
+        <Label id="header" translation="[32, 28]" width="416" height="44" vertAlign="center" color="0xFFFFFFFF">
+            <Font role="font" uri="font:BoldSystemFontFile" size="28" />
+        </Label>
+        <Rectangle id="divider" translation="[32, 80]" width="416" height="1" color="0xFFFFFF33" />
+        <Group id="viewport" translation="[16, 92]" clippingRect="[0, 0, 448, 612]">
+            <Group id="list">
+                <Rectangle id="highlight" width="448" height="0" color="0xFFFFFF1F" visible="false" />
+                <Group id="items" />
+                <Label id="loadingMoreLabel" translation="[16, 0]" width="416" height="48" vertAlign="center" color="0xAAAAAAFF" visible="false">
+                    <Font role="font" uri="font:SystemFontFile" size="20" />
+                </Label>
+            </Group>
+        </Group>
+        <Label id="statusLabel" translation="[32, 108]" width="416" wrap="true" color="0xDDDDDDFF">
+            <Font role="font" uri="font:SystemFontFile" size="22" />
+        </Label>
+    </children>
+</component>

@@ -124,7 +124,12 @@ the feature list from the main README.
   - App launches within 15 seconds and shows the splash and spinner.
   - **Back** from the home screen exits the app (with confirmation).
   - Deep linking works (`supports_input_launch=1`), for example
-    `curl -d '' "http://<roku-ip>:8060/launch/dev?contentId=<videoId>&mediaType=movie"`.
+    `curl -d '' "http://<roku-ip>:8060/launch/dev?contentId=aqz-KE-bpKQ&mediaType=shortFormVideo"`.
+    `contentId` is a YouTube video ID and plays immediately whatever the `mediaType`.
+    In the dashboard's deep linking samples, submit only **shortFormVideo** with
+    `aqz-KE-bpKQ` (Big Buck Bunny, Blender Foundation, 10:35). Don't add `movie` or
+    `episode`: Roku requires those to resume from a saved bookmark, and BlueTube
+    only seeks when the link includes a `timestamp`.
   - Playback, pause, seek, and trick play work. Captions toggle correctly.
   - No crashes when the network drops.
 - Verify the home-screen poster and splash show the BlueTube artwork.

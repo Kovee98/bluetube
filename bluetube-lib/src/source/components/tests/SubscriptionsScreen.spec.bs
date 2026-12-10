@@ -135,6 +135,62 @@ namespace Tests
             m.assertInvalid(m.node.prefetchJob)
         end function
 
+        @describe("Unseen dot")
+
+        @it("clears a channel's dot only after each of its new videos is hovered")
+        function _()
+            channel = m.SetUpUnseenChannel()
+            m.node.recentUploads = {
+                "UC-a": [
+                    { videoId: "new2", published: 300 }
+                    { videoId: "new1", published: 200 }
+                    { videoId: "old", published: 100 }
+                ]
+            }
+
+            m.top@.NoteHoveredVideo(m.Video("new2", "UC-a"))
+            m.assertTrue(channel.unseen, "one new video is still unhovered")
+            m.top@.NoteHoveredVideo(m.Video("old", "UC-a"))
+            m.assertTrue(channel.unseen, "older videos don't count")
+            m.top@.NoteHoveredVideo(m.Video("new1", ""))
+            m.assertTrue(channel.unseen, "a video without a channel belongs to the selected feed, which is All")
+            m.top@.NoteHoveredVideo(m.Video("new1", "UC-a"))
+            m.assertFalse(channel.unseen)
+            m.assertEqual(m.node.seenState.seen["UC-a"], 300)
+        end function
+
+        @it("clears the dot on any hovered video from the channel when its new videos are unknown")
+        function _()
+            channel = m.SetUpUnseenChannel()
+            m.top@.NoteHoveredVideo(m.Video("other", "UC-b"))
+            m.assertTrue(channel.unseen)
+            m.top@.NoteHoveredVideo(m.Video("any", "UC-a"))
+            m.assertFalse(channel.unseen)
+        end function
+
+        function SetUpUnseenChannel() as object
+            m.node.settingChannels = true
+            content = CreateObject("roSGNode", "ContentNode")
+            content.CreateChild("ContentNode")
+            channel = content.CreateChild("ContentNode")
+            channel.id = "UC-a"
+            channel.AddFields({ latestUploadTimestamp: 300, unseen: true, unseenSince: 150 })
+            m.node.channels.content = content
+            m.node.settingChannels = false
+            m.node.selectedChannelId = ""
+            m.node.channelProfileId = ""
+            m.node.seenState = { since: 150, seen: {} }
+            m.node.recentUploads = {}
+            m.node.hoveredVideos = {}
+            return channel
+        end function
+
+        function Video(videoId as string, authorId as string) as object
+            video = CreateObject("roSGNode", "ContentNode")
+            video.AddFields({ videoId: videoId, authorId: authorId })
+            return video
+        end function
+
     end class
 
 end namespace

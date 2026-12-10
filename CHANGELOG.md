@@ -26,6 +26,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The video player buttons are now padded icons in a single centered row (captions, comments, play/pause, like, picture-in-picture).
 - Library now shows only your account: Watch history, Playlists, then Liked videos (YouTube profiles). Sign in to a profile to use it.
 - The player's Like button now likes and unlikes videos on your YouTube account and shows the video's current like state. It asks you to sign in to a YouTube profile when none is active.
+- Comments open in a panel on the right side of the player instead of a dialog, so you can read several at once while the video keeps playing. Use Up/Down to scroll (more load as you go), Play/Pause to pause, and Back or Left to close.
+- Subscriptions lists channels by when you last watched them, most recent first. Playing a video moves its channel to the top.
+- The Subscriptions new-video dot stays on a channel until you've focused (or hovered on the web) its new videos, instead of clearing as soon as the channel is selected.
 
 ### Removed
 

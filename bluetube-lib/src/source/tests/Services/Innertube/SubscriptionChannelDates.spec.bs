@@ -64,38 +64,72 @@ namespace Tests
             m.assertEqual(SubscriptionChannelsUtils.Sort([]).Count(), 0)
         end function
 
-        @it("gives often-watched channels a capped boost without lifting channels with no or failed dates")
+        @it("puts the most recently watched channels first, then the rest by newest upload")
         function _()
             day = 86400
             result = SubscriptionChannelsUtils.Sort([
                 { authorId: "UC-new", latestUploadTimestamp: 10 * day }
                 { authorId: "UC-watched", latestUploadTimestamp: 9 * day }
-                { authorId: "UC-binged", latestUploadTimestamp: 7 * day + 1 }
+                { authorId: "UC-latest", latestUploadTimestamp: 1 * day }
                 { authorId: "UC-idle", latestUploadTimestamp: 0 }
                 { authorId: "UC-failed", latestUploadTimestamp: -1 }
-            ], { "UC-watched": 8, "UC-binged": 100, "UC-idle": 50, "UC-failed": 50 })
-            m.assertEqual(result[0].authorId, "UC-watched")
-            m.assertEqual(result[1].authorId, "UC-new")
-            m.assertEqual(result[2].authorId, "UC-binged")
-            m.assertEqual(result[3].authorId, "UC-idle")
-            m.assertEqual(result[4].authorId, "UC-failed")
+                { authorId: "UC-old", latestUploadTimestamp: 2 * day }
+            ], { "UC-latest": 0, "UC-failed": 1, "UC-watched": 2 })
+            m.assertEqual(result[0].authorId, "UC-latest")
+            m.assertEqual(result[1].authorId, "UC-failed")
+            m.assertEqual(result[2].authorId, "UC-watched")
+            m.assertEqual(result[3].authorId, "UC-new")
+            m.assertEqual(result[4].authorId, "UC-old")
+            m.assertEqual(result[5].authorId, "UC-idle")
         end function
 
-        @it("summarizes watch history into progress and per-channel counts")
+        @it("moves a just-watched channel to the top of the watch order")
+        function _()
+            order = { "UC-a": 0, "UC-b": 1 }
+            m.assertTrue(SubscriptionChannelsUtils.MarkWatched(order, "UC-b"))
+            m.assertFalse(SubscriptionChannelsUtils.MarkWatched(order, "UC-b"), "already on top")
+            m.assertTrue(SubscriptionChannelsUtils.MarkWatched(order, "UC-c"))
+            result = SubscriptionChannelsUtils.Sort([{ authorId: "UC-a" }, { authorId: "UC-b" }, { authorId: "UC-c" }], order)
+            m.assertEqual(result[0].authorId, "UC-c")
+            m.assertEqual(result[1].authorId, "UC-b")
+            m.assertEqual(result[2].authorId, "UC-a")
+            empty = {}
+            m.assertTrue(SubscriptionChannelsUtils.MarkWatched(empty, "UC-a"))
+            m.assertFalse(SubscriptionChannelsUtils.MarkWatched(empty, ""))
+        end function
+
+        @it("summarizes watch history into progress and per-channel watch order")
         function _()
             result = SubscriptionChannelsUtils.SummarizeWatchHistory([
                 { videoId: "v1", authorId: "UC-a", percentDurationWatched: 40 }
-                { videoId: "v2", authorId: "UC-a", percentDurationWatched: 0 }
+                { videoId: "v2", authorId: "UC-b", percentDurationWatched: 0 }
                 { videoId: "v1", authorId: "UC-a", percentDurationWatched: 90 }
-                { videoId: "v3", authorId: "UC-b" }
-                { videoId: "", authorId: "UC-b" }
+                { videoId: "v3", authorId: "UC-c" }
+                { videoId: "", authorId: "UC-d" }
                 "invalid"
             ])
             m.assertEqual(result.progress.v1, 40)
             m.assertFalse(result.progress.DoesExist("v2"))
-            m.assertEqual(result.counts["UC-a"], 3)
-            m.assertEqual(result.counts["UC-b"], 1)
+            m.assertEqual(result.order["UC-a"], 0)
+            m.assertEqual(result.order["UC-b"], 1)
+            m.assertEqual(result.order["UC-c"], 2)
+            m.assertFalse(result.order.DoesExist("UC-d"))
             m.assertEqual(SubscriptionChannelsUtils.SummarizeWatchHistory(invalid).progress.Count(), 0)
+        end function
+
+        @it("keeps the newest uploaded video ids from the feed")
+        function _()
+            result = SubscriptionChannelsUtils.ParseUploadFeed(`<feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns="http://www.w3.org/2005/Atom">
+                <entry><id>yt:video:old</id><yt:videoId>old</yt:videoId><published>2024-01-01T00:00:00Z</published></entry>
+                <entry><id>yt:video:new</id><yt:videoId>new</yt:videoId><published>2025-01-01T00:00:00Z</published></entry>
+                <entry><id>yt:video:fallback</id><published>2024-06-01T00:00:00Z</published></entry>
+            </feed>`)
+            m.assertEqual(result.latest, 1735689600)
+            m.assertEqual(result.recent.Count(), 3)
+            m.assertEqual(result.recent[0].videoId, "new")
+            m.assertEqual(result.recent[1].videoId, "fallback")
+            m.assertEqual(result.recent[2].videoId, "old")
+            m.assertEqual(result.recent[0].published, 1735689600)
         end function
 
         @describe("Feed cache")
@@ -157,6 +191,33 @@ namespace Tests
             SubscriptionChannelsUtils.UpdateUnseen(channels, state, 3000)
             m.assertTrue(channels[0].unseen)
             m.assertFalse(channels[1].unseen)
+        end function
+
+        @it("lists the unseen videos that still need a hover before the dot clears")
+        function _()
+            channels = [{ authorId: "UC-a", latestUploadTimestamp: 1300 }]
+            SubscriptionChannelsUtils.UpdateUnseen(channels, { since: 1000, seen: { "UC-a": 1100 } }, 2000)
+            m.assertTrue(channels[0].unseen)
+            m.assertEqual(channels[0].unseenSince, 1100)
+
+            recent = [
+                { videoId: "v3", published: 1300 }
+                { videoId: "v2", published: 1200 }
+                { videoId: "v1", published: 1100 }
+            ]
+            hovered = {}
+            pending = SubscriptionChannelsUtils.PendingUnseenVideoIds(recent, channels[0].unseenSince, hovered)
+            m.assertEqual(pending.Count(), 2)
+            m.assertEqual(pending[0], "v3")
+            m.assertEqual(pending[1], "v2")
+            hovered["v3"] = true
+            hovered["v1"] = true
+            pending = SubscriptionChannelsUtils.PendingUnseenVideoIds(recent, channels[0].unseenSince, hovered)
+            m.assertEqual(pending.Count(), 1)
+            m.assertEqual(pending[0], "v2")
+            hovered["v2"] = true
+            m.assertEqual(SubscriptionChannelsUtils.PendingUnseenVideoIds(recent, channels[0].unseenSince, hovered).Count(), 0)
+            m.assertEqual(SubscriptionChannelsUtils.PendingUnseenVideoIds(invalid, 0, {}).Count(), 0)
         end function
 
         @it("orders channels with last known upload dates before fresh dates arrive")
