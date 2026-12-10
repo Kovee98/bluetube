@@ -30,20 +30,25 @@ Existing profiles and settings remain compatible. Do not globally replace intern
 `Playlet` identifiers. Sideload the updated app ZIP once to replace the launch URLs
 embedded in the installed app; older app packages still rely on GitHub redirects.
 
-Publish a release through the existing release-assets workflow. To update the Roku
-home-screen name, poster and splash, sideload the new **app ZIP** once; downloading
-only the new library cannot change the installed app manifest/artwork. Back up
-important settings first; replacing the development app can affect its stored data.
+Publish a release through the existing release-assets workflow. Downloading only the
+new library cannot change the installed app manifest/artwork (home-screen name,
+poster, splash). Store users get app shell changes once a newly signed package is
+published in the Store; sideloaded installs need the new **app ZIP** sideloaded once.
+Back up important settings first; replacing the development app can affect its
+stored data.
 
 ### Distribution options
 
+BlueTube is published in the Roku Channel Store; that is the recommended install.
+
 - **Sideloading:** one development app per Roku. Installing another replaces the
-  current development app. It is not a permanent distribution guarantee.
+  current development app. It is not a permanent distribution guarantee. Useful for
+  testing a release before it reaches the Store.
 - **Beta:** upload a signed `.pkg` through Roku's Developer Dashboard and share its
   access code. Roku currently limits each beta to **20 users and 120 days**;
   expiration disables it for installed users. This is for testing, not permanent
   private distribution.
-- **Public Streaming Store:** enroll with Roku, package/sign the app using your
+- **Public Streaming Store (current):** enroll with Roku, package/sign the app using your
   developer key, supply listing artwork, descriptions, privacy/support information,
   run Roku's pre-certification checks, and submit for certification/review.
   Keep the signing key/password safe for future updates. The sideload ZIPs produced
@@ -52,10 +57,10 @@ important settings first; replacing the development app can affect its stored da
   See [PUBLISHING.md](./PUBLISHING.md) for the step-by-step checklist, listing copy,
   and artwork.
 
-A Store listing avoids the single-development-app slot, but Roku may still remove
-apps that do not comply. Upstream Playlet was approved with the same architecture,
-but approval isn't guaranteed: content authorization, third-party service terms,
-and name/logo rights are reviewed against Roku's current rules.
+The Store listing avoids the single-development-app slot, but Roku may still remove
+apps that do not comply, and each Store update goes through review again: content
+authorization, third-party service terms, and name/logo rights are checked against
+Roku's current rules.
 The AGPL license permits covered source reuse subject to its obligations; it does
 not grant YouTube content or trademark rights. Preserve upstream copyright/license
 notices and provide the corresponding source as required.

@@ -87,7 +87,18 @@ See the [full screenshot gallery](./docs/screenshots/README.md) for more views.
 
 ## Installation
 
-BlueTube is installed by sideloading; it is not listed in the Roku Channel Store.
+BlueTube is available in the Roku Channel Store. On your Roku, go to
+**Streaming Store** (or **Search**), search for **BlueTube**, and select
+**Add app**. You can also add it from the Roku mobile app or
+[channelstore.roku.com](https://channelstore.roku.com/).
+
+BlueTube keeps itself up to date by loading its newest library from GitHub
+releases, so you get fixes without waiting for a Store update. Roku updates the
+app itself automatically.
+
+### Sideloading
+
+To try changes before they reach the Store, you can sideload the app instead:
 
 1. On your Roku remote, press **Home** three times, **Up** twice, then
    **Right, Left, Right, Left, Right** to open Developer Settings.
@@ -99,8 +110,8 @@ BlueTube is installed by sideloading; it is not listed in the Roku Channel Store
    `rokudev` with the password from step 2, and upload the zip.
 
 A Roku can only have one sideloaded app at a time; installing another replaces
-it. BlueTube keeps itself up to date by loading its newest library from GitHub
-releases. Reinstall the app package only when a release says the app shell
+it. The sideloaded app is separate from the Store app, with its own settings and
+profiles. Reinstall the app package only when a release says the app shell
 changed. See the [distribution notes](./docs/README.md#bluetube-branding-and-roku-distribution)
 for details.
 
