@@ -60,6 +60,29 @@ namespace Tests
             m.assertEqual(result.continuation, "next-channels")
         end function
 
+        @it("keeps only explicit Shorts when building the Shorts row")
+        function _()
+            feeds = Innertube.ParseResponseDataForFeeds([
+                { videoRenderer: { videoId: "regular", lengthText: { simpleText: "0:20" } } }
+                { tileRenderer: { contentId: "short-tile", contentType: "TILE_CONTENT_TYPE_SHORTS" } }
+                {
+                    shortsLockupViewModel: {
+                        onTap: { innertubeCommand: { reelWatchEndpoint: { videoId: "short-lockup" } } }
+                    }
+                }
+                {
+                    videoRenderer: {
+                        videoId: "short-overlay"
+                        thumbnailOverlays: [{ thumbnailOverlayTimeStatusRenderer: { style: "SHORTS" } }]
+                    }
+                }
+            ], { noContainers: true, onlyShorts: true })
+            m.assertEqual(feeds[0].items.Count(), 3)
+            m.assertEqual(feeds[0].items[0].videoId, "short-tile")
+            m.assertEqual(feeds[0].items[1].videoId, "short-lockup")
+            m.assertEqual(feeds[0].items[2].videoId, "short-overlay")
+        end function
+
     end class
 
 end namespace

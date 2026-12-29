@@ -9,6 +9,8 @@ const WATCH_HISTORY_PAGES = 3
 function ExecuteJob() as void
     input = JobGetInput()
     service = new Invidious.InvidiousService(input.invidious)
+    profile = service.GetCurrentProfile()
+    usesPageNumbers = profile <> invalid and profile.type = "invidious"
     items = []
     continuation = ""
     for page = 1 to WATCH_HISTORY_PAGES
@@ -19,6 +21,8 @@ function ExecuteJob() as void
         queryParams = {}
         if continuation <> ""
             queryParams.continuation = continuation
+        else if usesPageNumbers
+            queryParams.page = page
         end if
         response = service.MakeRequest({
             id: "subscription_watch_history"
@@ -29,14 +33,28 @@ function ExecuteJob() as void
             cancellation: JobGetCancellation()
         })
         if not response.success or not IsAssociativeArray(response.result) or not IsArray(response.result.items)
-            if not response.success and response.cancelled <> true
-                LogWarn("Cannot load watch history for subscriptions:", response.error)
+            if JobIsCancelled()
+                JobCancel()
+                return
+            end if
+            error = ValidString(response.error)
+            if error = ""
+                error = "Invalid watch history response"
+            end if
+            LogWarn("Cannot load watch history for subscriptions:", error)
+            if page = 1
+                JobError(error)
+                return
             end if
             exit for
         end if
         items.Append(response.result.items)
         nextContinuation = ValidString(response.result.continuation)
-        if nextContinuation = "" or nextContinuation = continuation
+        if nextContinuation = ""
+            if not usesPageNumbers or continuation <> "" or response.result.items.Count() = 0
+                exit for
+            end if
+        else if nextContinuation = continuation
             exit for
         end if
         continuation = nextContinuation

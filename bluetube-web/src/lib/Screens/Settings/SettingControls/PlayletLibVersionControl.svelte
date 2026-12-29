@@ -26,8 +26,16 @@
   // Releases from before the rename only have playlet-lib.* assets, so they show as disabled.
   const LIB_ASSET_NAMES = ["bluetube-lib.zip", "bluetube-lib.squashfs.pkg"];
 
+  // The Pre-release workflow republishes this rolling tag on every push to dev, so its fixed URL
+  // always serves the most recent pre-release without the app shell resolving tags itself.
+  const PRERELEASE_TAG = "pre-release";
+  let prereleaseAvailable = true;
+
   onMount(async () => {
-    releases = await fetchReleaseTags();
+    const allReleases = await fetchReleaseTags();
+    const prerelease = allReleases.find((r) => r.name === PRERELEASE_TAG);
+    prereleaseAvailable = prerelease?.enabled ?? false;
+    releases = allReleases.filter((r) => r.name !== PRERELEASE_TAG);
     setCurrentlyUsedRelease();
   });
 
@@ -44,12 +52,10 @@
     if (libUrlType !== "custom") {
       return;
     }
-    if (releases.length === 0) {
-      return;
-    }
 
-    for (let i = 0; i < releases.length; i++) {
-      const release = releases[i].name;
+    const tags = [PRERELEASE_TAG, ...releases.map((r) => r.name)];
+    for (let i = 0; i < tags.length; i++) {
+      const release = tags[i];
       if (
         LIB_ASSET_NAMES.some(
           (asset) =>
@@ -91,12 +97,14 @@
   }
 
   async function apply() {
+    const trFn = get(translate);
+
     let version = selectedRelease;
     if (version === "") {
       version = "latest";
+    } else if (version === PRERELEASE_TAG) {
+      version = trFn("Pre-release");
     }
-
-    const trFn = get(translate);
 
     if (
       !confirm(
@@ -153,6 +161,11 @@
       class="select select-bordered join-item w-full mr-1"
     >
       <option selected value="">{$translate("Latest (default)")}</option>
+      <option disabled={!prereleaseAvailable} value={PRERELEASE_TAG}
+        >{$translate("Pre-release")}{prereleaseAvailable
+          ? ""
+          : ` (${$translate("not published")})`}</option
+      >
       {#each releases as release}
         <option disabled={!release.enabled} value={release.name}
           >{release.name}</option

@@ -28,7 +28,10 @@ with YouTube or Google.
   profiles per person
 - 📺 **Subscriptions**: a combined **All** feed or one channel at a time. Blue
   dots mark channels with unseen uploads, and video cards show resume progress
-  when watch history is available.
+  when watch history is available. Recently watched channels appear first;
+  channels with no known watch history appear alphabetically at the bottom.
+- **Shorts**: pick a Short on Home to automatically play the rest of the row in
+  order. The row is hidden when **Disable Shorts** is on.
 - 📚 **Library**: your account's watch history, Watch later, playlists, and
   liked videos (Watch later and liked videos need a YouTube profile)
 - 👍 **Like** videos from the player; likes are saved to your YouTube account

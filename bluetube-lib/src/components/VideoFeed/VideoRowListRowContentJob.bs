@@ -1,4 +1,6 @@
+import "pkg:/components/ContentNode/ProfileContentAuthTokenUtils.bs"
 import "pkg:/components/Dialog/DialogUtils.bs"
+import "pkg:/components/Services/Innertube/InnertubeService.bs"
 import "pkg:/components/Services/Invidious/InvidiousService.bs"
 import "pkg:/components/Services/Invidious/InvidiousToContentNode.bs"
 
@@ -56,13 +58,17 @@ function ExecuteJob() as void
                 continue while
             end if
 
-            feedSource = service.MarkFeedPagination(feedContentNode)
-            hadContinuation = not StringUtils.IsNullOrEmpty(feedSource.state.continuation)
-
-            response = service.MakeRequest(feedSource, {
-                additionalQueryParams: feedSource.state.queryParams
-                cancellation: cancellation
-            })
+            if feedSource.id = "youtube_shorts"
+                response = LoadShorts(service.GetCurrentProfile(), cancellation)
+                hadContinuation = false
+            else
+                feedSource = service.MarkFeedPagination(feedContentNode)
+                hadContinuation = not StringUtils.IsNullOrEmpty(feedSource.state.continuation)
+                response = service.MakeRequest(feedSource, {
+                    additionalQueryParams: feedSource.state.queryParams
+                    cancellation: cancellation
+                })
+            end if
 
             if JobIsCancelled()
                 JobCancel()
@@ -108,9 +114,8 @@ function ExecuteJob() as void
             ' with the same items repeating.
             if feedSource.id = "inv_auth_playlists"
                 addedItemCount = DeduplicateAppendAuthPlaylists(feedContentNode, itemNodes)
-            else if feedSource.id = "inv_auth_feed" or feedSource.id = "subscription_channel"
-                ' Subscription feed pages can overlap (and are re-sorted by upload time),
-                ' so a video may show up again on a later page.
+            else if feedSource.id = "inv_auth_feed" or feedSource.id = "subscription_channel" or feedSource.id = "youtube_shorts"
+                ' A video can be repeated across pages or Shorts shelves.
                 addedItemCount = DeduplicateAppendVideos(feedContentNode, itemNodes)
             else
                 feedContentNode.appendChildren(itemNodes)
@@ -164,6 +169,40 @@ function ExecuteJob() as void
         JobError(error)
         return
     end try
+end function
+
+function LoadShorts(profile as dynamic, cancellation as object) as object
+    options = { onlyShorts: true, cancellation: cancellation }
+    if profile <> invalid and profile.type = "youtube"
+        auth = ProfileContentAuthTokenUtils.EnsureFreshAccessToken(profile)
+        if auth.state = ProfileContentAuthTokenUtils.AccessTokenState.Ok
+            options.accessToken = auth.token
+            options.onBehalfOfUser = auth.activeIdentifyToken
+            home = InnertubeService.GetHome(options)
+            if home.error <> invalid and not JobIsCancelled()
+                LogWarn("Cannot load recommended Shorts:", home.error)
+            end if
+            items = CollectShorts(home.feeds)
+            if items.Count() > 0
+                return { success: true, result: { items: items } }
+            end if
+        end if
+    end if
+
+    ' Search only admits renderers YouTube identifies as Shorts, not short-duration videos.
+    result = InnertubeService.Search("shorts", { onlyShorts: true, cancellation: cancellation })
+    if result.error <> invalid
+        return { success: false, error: result.error }
+    end if
+    return { success: true, result: { items: CollectShorts(result.feeds) } }
+end function
+
+function CollectShorts(feeds as dynamic) as object
+    items = []
+    for each feed in ValidArray(feeds)
+        items.Append(ValidArray(feed.items))
+    end for
+    return items
 end function
 
 function RemovePlaceHolderItems(contentNode as object)

@@ -398,6 +398,7 @@ namespace InnertubeService
         feeds = Innertube.ParseResponseDataForFeeds(json, {
             request: request
             disableShorts: disableShorts
+            onlyShorts: OptionUtils.GetOrDefault(options, "onlyShorts", false)
             browseId: browseId
         })
 

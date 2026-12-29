@@ -95,11 +95,15 @@ namespace SubscriptionChannelsUtils
     end function
 
     function LoadWatchOrderCache(profileId as string) as object
-        return LoadProfileCache(WATCH_ORDER_CACHE_FILE, profileId)
+        cached = LoadProfileCache(WATCH_ORDER_CACHE_FILE, profileId)
+        if IsAssociativeArray(cached.order)
+            return { order: cached.order, pending: ValidArray(cached.pending) }
+        end if
+        return { order: cached, pending: [] }
     end function
 
-    function SaveWatchOrderCache(profileId as string, watchOrder as object) as void
-        SaveProfileCache(WATCH_ORDER_CACHE_FILE, profileId, watchOrder)
+    function SaveWatchOrderCache(profileId as string, watchState as object) as void
+        SaveProfileCache(WATCH_ORDER_CACHE_FILE, profileId, watchState)
     end function
 
     function LoadProfileCache(file as string, profileId as string) as object
@@ -220,7 +224,7 @@ namespace SubscriptionChannelsUtils
     end function
 
     ' Channels you watched most recently come first (watchOrder: authorId -> rank, lower is
-    ' more recent). Channels you haven't watched lately follow, newest upload first.
+    ' more recent). Channels without watch history follow in alphabetical order.
     function Sort(channels as object, watchOrder = invalid as dynamic) as object
         if not IsAssociativeArray(watchOrder)
             watchOrder = {}
@@ -250,12 +254,11 @@ namespace SubscriptionChannelsUtils
             if rankB = invalid or rankA <> rankB
                 return rankB = invalid or rankA < rankB
             end if
-        else
-            uploadA = UploadSortKey(a)
-            uploadB = UploadSortKey(b)
-            if uploadA <> uploadB
-                return uploadA > uploadB
-            end if
+        end if
+        nameA = LCase(ValidString(a.author))
+        nameB = LCase(ValidString(b.author))
+        if nameA <> nameB
+            return nameA < nameB
         end if
         return ValidString(a.authorId) < ValidString(b.authorId)
     end function
@@ -269,13 +272,6 @@ namespace SubscriptionChannelsUtils
             return invalid
         end if
         return rank
-    end function
-
-    function UploadSortKey(channel as object) as dynamic
-        if not IsNumber(channel.latestUploadTimestamp)
-            return -1
-        end if
-        return channel.latestUploadTimestamp
     end function
 
     ' Puts authorId first in watchOrder (authorId -> rank, lower is more recent).
@@ -300,6 +296,56 @@ namespace SubscriptionChannelsUtils
         return true
     end function
 
+    function RecordLocalWatch(watchState as object, authorId as string, videoId as string) as void
+        pending = []
+        for each watch in watchState.pending
+            if watch.authorId <> authorId
+                pending.Push(watch)
+            end if
+        end for
+        pending.Push({ authorId: authorId, videoId: videoId })
+        watchState.pending = pending
+        MarkWatched(watchState.order, authorId)
+    end function
+
+    function MergeWatchHistory(watchState as object, history as object) as object
+        recent = ValidAssociativeArray(history.order)
+        order = {}
+        order.Append(recent)
+        ' History is a bounded window. Keep older ranks after it instead of treating
+        ' channels that have fallen out of that window as unwatched.
+        offset = invalid
+        for each authorId in watchState.order
+            rank = watchState.order[authorId]
+            if not recent.DoesExist(authorId) and IsNumber(rank) and (offset = invalid or rank < offset)
+                offset = rank
+            end if
+        end for
+        for each authorId in watchState.order
+            rank = watchState.order[authorId]
+            if IsNumber(rank) and not order.DoesExist(authorId)
+                order[authorId] = recent.Count() + (rank - offset)
+            end if
+        end for
+
+        pending = []
+        videos = ValidAssociativeArray(history.videos)
+        pendingStart = 0
+        for index = watchState.pending.Count() - 1 to 0 step -1
+            watch = watchState.pending[index]
+            if videos[watch.videoId] = watch.authorId
+                pendingStart = index + 1
+                exit for
+            end if
+        end for
+        for index = pendingStart to watchState.pending.Count() - 1
+            watch = watchState.pending[index]
+            pending.Push(watch)
+            MarkWatched(order, watch.authorId)
+        end for
+        return { order: order, pending: pending }
+    end function
+
     ' A cached feed is reused until it expires or the channel uploads something newer.
     function IsFeedCacheFresh(savedAt as integer, latestUploadTimestamp as dynamic, now as integer, maxAgeSeconds as integer) as boolean
         if now - savedAt > maxAgeSeconds
@@ -313,8 +359,9 @@ namespace SubscriptionChannelsUtils
     function SummarizeWatchHistory(items as object) as object
         progress = {}
         order = {}
+        videos = {}
         if not IsArray(items)
-            return { progress: progress, order: order }
+            return { progress: progress, order: order, videos: videos }
         end if
         for each item in items
             if not IsAssociativeArray(item) or not IsString(item.videoId) or item.videoId = ""
@@ -327,8 +374,11 @@ namespace SubscriptionChannelsUtils
             if IsString(item.authorId) and item.authorId <> "" and not order.DoesExist(item.authorId)
                 order[item.authorId] = order.Count()
             end if
+            if IsString(item.authorId) and item.authorId <> ""
+                videos[item.videoId] = item.authorId
+            end if
         end for
-        return { progress: progress, order: order }
+        return { progress: progress, order: order, videos: videos }
     end function
 
     ' Marks channels with uploads newer than what the user has seen. Returns a compacted state

@@ -45,26 +45,22 @@ namespace Tests
             m.assertInvalid(SubscriptionChannelsUtils.ParseLatestUpload("<feed><entry><published>2025-01-01T00:00:00+99:00</published></entry></feed>"))
         end function
 
-        @it("sorts the complete channel list with deterministic ties, no uploads, then failed dates")
+        @it("sorts channels without watch history by name with deterministic ties, ignoring uploads")
         function _()
             result = SubscriptionChannelsUtils.Sort([
-                { authorId: "UC-idle", latestUploadTimestamp: 0 }
-                { authorId: "UC-old", latestUploadTimestamp: 100 }
-                { authorId: "UC-failed", latestUploadTimestamp: -1 }
-                { authorId: "UC-z", latestUploadTimestamp: 300 }
-                { authorId: "UC-new", latestUploadTimestamp: 500 }
-                { authorId: "UC-a", latestUploadTimestamp: 300 }
+                { authorId: "UC-idle", author: "Apple", latestUploadTimestamp: 0 }
+                { authorId: "UC-z", author: "beta", latestUploadTimestamp: 300 }
+                { authorId: "UC-new", author: "Zoo", latestUploadTimestamp: 500 }
+                { authorId: "UC-a", author: "Beta", latestUploadTimestamp: -1 }
             ])
-            m.assertEqual(result[0].authorId, "UC-new")
+            m.assertEqual(result[0].authorId, "UC-idle")
             m.assertEqual(result[1].authorId, "UC-a")
             m.assertEqual(result[2].authorId, "UC-z")
-            m.assertEqual(result[3].authorId, "UC-old")
-            m.assertEqual(result[4].authorId, "UC-idle")
-            m.assertEqual(result[5].authorId, "UC-failed")
+            m.assertEqual(result[3].authorId, "UC-new")
             m.assertEqual(SubscriptionChannelsUtils.Sort([]).Count(), 0)
         end function
 
-        @it("puts the most recently watched channels first, then the rest by newest upload")
+        @it("puts the most recently watched channels first regardless of upload dates")
         function _()
             day = 86400
             result = SubscriptionChannelsUtils.Sort([
@@ -78,9 +74,9 @@ namespace Tests
             m.assertEqual(result[0].authorId, "UC-latest")
             m.assertEqual(result[1].authorId, "UC-failed")
             m.assertEqual(result[2].authorId, "UC-watched")
-            m.assertEqual(result[3].authorId, "UC-new")
-            m.assertEqual(result[4].authorId, "UC-old")
-            m.assertEqual(result[5].authorId, "UC-idle")
+            m.assertEqual(result[3].authorId, "UC-idle")
+            m.assertEqual(result[4].authorId, "UC-new")
+            m.assertEqual(result[5].authorId, "UC-old")
         end function
 
         @it("moves a just-watched channel to the top of the watch order")
@@ -115,6 +111,29 @@ namespace Tests
             m.assertEqual(result.order["UC-c"], 2)
             m.assertFalse(result.order.DoesExist("UC-d"))
             m.assertEqual(SubscriptionChannelsUtils.SummarizeWatchHistory(invalid).progress.Count(), 0)
+        end function
+
+        @it("keeps local watches above stale history and retains channels outside the history window")
+        function _()
+            state = { order: { "UC-old": 0, "UC-recent": 1 }, pending: [] }
+            SubscriptionChannelsUtils.RecordLocalWatch(state, "UC-local", "new-video")
+            history = SubscriptionChannelsUtils.SummarizeWatchHistory([
+                { videoId: "from-other-device", authorId: "UC-recent" }
+                { videoId: "older-video", authorId: "UC-local" }
+            ])
+            state = SubscriptionChannelsUtils.MergeWatchHistory(state, history)
+            m.assertTrue(state.order["UC-local"] < state.order["UC-recent"])
+            m.assertTrue(state.order["UC-recent"] < state.order["UC-old"])
+            m.assertEqual(state.pending.Count(), 1)
+
+            history = SubscriptionChannelsUtils.SummarizeWatchHistory([
+                { videoId: "another-video", authorId: "UC-recent" }
+                { videoId: "new-video", authorId: "UC-local" }
+            ])
+            state = SubscriptionChannelsUtils.MergeWatchHistory(state, history)
+            m.assertTrue(state.order["UC-recent"] < state.order["UC-local"])
+            m.assertTrue(state.order["UC-local"] < state.order["UC-old"])
+            m.assertEmpty(state.pending)
         end function
 
         @it("keeps the newest uploaded video ids from the feed")
@@ -220,7 +239,7 @@ namespace Tests
             m.assertEqual(SubscriptionChannelsUtils.PendingUnseenVideoIds(invalid, 0, {}).Count(), 0)
         end function
 
-        @it("orders channels with last known upload dates before fresh dates arrive")
+        @it("uses cached upload dates only where fresh dates are missing")
         function _()
             channels = [
                 { authorId: "UC-a" }
@@ -232,11 +251,8 @@ namespace Tests
             m.assertInvalid(channels[2].latestUploadTimestamp)
             m.assertEqual(channels[3].latestUploadTimestamp, 50)
 
-            result = SubscriptionChannelsUtils.Sort(channels)
-            m.assertEqual(result[0].authorId, "UC-b")
-            m.assertEqual(result[1].authorId, "UC-a")
-            m.assertEqual(result[2].authorId, "UC-fresh")
-            m.assertEqual(result[3].authorId, "UC-new")
+            m.assertEqual(channels[0].latestUploadTimestamp, 100)
+            m.assertEqual(channels[1].latestUploadTimestamp, 300)
         end function
 
     end class

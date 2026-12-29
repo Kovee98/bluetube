@@ -20,6 +20,7 @@ function OnNodeReady()
     ' TODO:P1 home screen should only be refreshed when the user navigates to it
     ' (similar to bookmarks screen)
     m.preferences.observeFieldScoped("misc.home_screen_layout", FuncName(OnHomeLayoutChange))
+    m.preferences.observeFieldScoped("content_feed.disable_shorts", FuncName(OnHomeLayoutChange))
     OnHomeLayoutChange()
 end function
 

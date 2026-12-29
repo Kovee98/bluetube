@@ -15,7 +15,7 @@ namespace Http
         function GetHomeLayout(context as object) as boolean
             response = context.response
 
-            feed = HomeScreenUtils.GetFeed("libpkg:/config/default_home_layout.yaml", m.preferencesNode)
+            feed = HomeScreenUtils.GetFeed("libpkg:/config/default_home_layout.yaml", m.preferencesNode, false)
             response.Json(feed)
 
             return true

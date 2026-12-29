@@ -223,7 +223,7 @@ There are a few reasons we made this separation:
 - It is simply easier to release: Releasing BlueTube Lib on Github, and everyone receives the latest version immediately, is very convenient and less of a hassle, than going through the Roku Channel store.
   - I've had instances where I was trying to pass the certfication for Playlet (the upstream app) to publish it. One of the criterias is to pass a some automated tests. But the tests were failing because their system could not connect to their Roku test devices (connection keeps timing out). My only option was to keep trying over and over until it worked.
   - It might sound that BlueTube Lib is just a workaround for the Roku Channel release process. But phrased differently, Roku Channel release process is not good enough of what we need for BlueTube.
-- Canary builds: The latest version of BlueTube can be tested as soon as it lands in the main branch. This is a great way to test newer features in production, without affecting the stability of the released version. Roku has the concept of "beta" channels, but they are more cumbersome.
+- Pre-release builds: The latest version of BlueTube can be tested as soon as it lands in the dev branch. This is a great way to test newer features in production, without affecting the stability of the released version. Roku has the concept of "beta" channels, but they are more cumbersome.
 - Enable forks. If for some reason someone wanted to use a fork of BlueTube (for example, another folk had other features or bug fixes that this repo doesn't), they don't need to publish a complete new app. The url to load playlet is configurable, and can be changed through a simple web api. Allowing and enabling forks is what makes FOSS thrive.
 
 ## BlueTube Lib
@@ -268,8 +268,8 @@ Remote loading requires a public, non-prerelease GitHub release with
 `bluetube-lib.zip` (and optionally the signed `bluetube-lib.squashfs.pkg`) attached.
 Publishing a release attaches these automatically; see
 [Release assets (fork)](#release-assets-fork).
-Pushing source code alone does not publish these assets, and the existing Canary
-workflow creates a prerelease that GitHub's `/releases/latest` URL does not select.
+Pushing to `dev` only updates the `pre-release` GitHub prerelease, which GitHub's
+`/releases/latest` URL does not select; see [CI/CD](#cicd).
 Development builds continue to use the local library server and embedded fallback,
 not GitHub releases. Rebuild and redeploy the app shell to change its default URLs.
 
@@ -452,7 +452,7 @@ The developer settings are found at the buttom of the settings page.
 
 One setting that is only available in the web app is `BlueTube Library version`. It allows you to point to a different Github release other than the default `latest`.
 
-This is mostly useful to QA the `canary` release (see [Canary release](https://en.wikipedia.org/wiki/Feature_toggle#Canary_release)) in a "production" setting before making it available to all users as the official "latest" version.
+This is mostly useful to QA the **Pre-release** build in a "production" setting before making it available to all users as the official "latest" version.
 
 #### In case of a softlock
 
@@ -474,9 +474,10 @@ curl -d '' "http://$ROKU_DEV_TARGET:8060/launch/693751?clearRegistry=true"
 
 On pull requests, a Github action will run `lint:fix` and `format:fix` and push changes to the PR branch, to keep things tidy.
 
-When merged to main branch, a Github action will build BlueTube, run static analysis using Roku's [Static Channel Analysis tool](https://devtools.web.roku.com/#static-channel-analysis-tool), and release a new version tagged `canary`, with the build artifacts attached, and changelog included.
-
-Existing `canary` release will be removed before creating a new one.
+On every push to `dev`, the **Pre-release** workflow (`.github/workflows/prerelease.yml`) builds unsigned
+packages and replaces the `pre-release` GitHub prerelease with `bluetube-lib.zip`, `bluetube-app.zip` and the
+Unreleased changelog. No Roku device or secrets are needed. To test it, set **BlueTube Library version**
+to **Pre-release** in web Settings on your test Roku. Store installs stay on the latest stable release.
 
 This makes [Releasing](./RELEASING.md) simpler.
 
@@ -489,7 +490,7 @@ commit hash and the tag's version (for `vX.Y.Z` tags) into the manifests, runs
 release. No Roku device or signing secrets are needed, so no `.squashfs.pkg` files are
 produced; the app falls back to `bluetube-lib.zip` automatically.
 
-To release: push your commits, then create a release with a new tag such as `v0.49.0`.
+To release: push your commits, then create a release with a new tag such as `0.53.0`.
 Don't mark it as a pre-release: `/releases/latest` (used by the app) skips pre-releases.
 Assets appear a few minutes later, and BlueTube picks up the new library the next time it starts.
 Sideload `bluetube-app.zip` only when the app shell itself changed. To rebuild the assets

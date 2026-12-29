@@ -100,6 +100,20 @@ namespace Tests
             m.assertEqual(m.top.nowPlaying.videoId, "CCC")
         end function
 
+        @it("queues the selected Shorts in playback order without replacing the existing queue")
+        function advancesShorts()
+            row = CreateObject("roSGNode", "ContentNode")
+            row.appendChildren([m.CreateVideo("short1"), m.CreateVideo("short2"), m.CreateVideo("short3")])
+            m.top.playSequence = [row.getChild(1), row.getChild(2)]
+
+            m.assertEqual(m.top.nowPlaying.videoId, "short2")
+            m.assertTrue(m.top.hasNext)
+            m.top.next = true
+            m.assertEqual(m.top.nowPlaying.videoId, "short3")
+            m.assertEqual(row.getChildCount(), 3)
+            m.assertEqual(m.top.content.getChild(3).videoId, "BBB")
+        end function
+
     end class
 
     function RecordLoungeMessages(event as object)

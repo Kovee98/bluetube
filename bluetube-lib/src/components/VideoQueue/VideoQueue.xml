@@ -12,6 +12,7 @@
         <field id="next" type="boolean" alwaysNotify="true" onChange="OnNext" />
         <field id="closePlayer" type="boolean" alwaysNotify="true" onChange="OnClosePlayer" />
         <field id="playVideo" type="node" alwaysNotify="true" onChange="OnPlayVideo" />
+        <field id="playSequence" type="array" onChange="OnPlaySequence" />
         <field id="playPlaylist" type="assocarray" alwaysNotify="true" onChange="OnPlayPlaylist" />
 
         <field id="clearQueue" type="boolean" alwaysNotify="true" onChange="OnClearQueue" />
@@ -19,13 +20,15 @@
         <field id="addToQueuePlaylist" type="node" onChange="OnAddToQueuePlaylist" />
         <field id="setQueueAndIndex" type="assocarray" onChange="OnSetQueueAndIndex" />
 
-        <field id="player" type="node" />
+        <field id="player" type="node" onChange="ObserveWatchPlayer" />
         <field id="nowPlaying" type="node" />
+        <field id="watchOrderChanged" type="string" alwaysNotify="true" />
 
         <field id="innertube" type="node" />
         <field id="invidious" type="node" />
         <field id="notifications" type="node" />
         <field id="preferences" type="node" />
+        <field id="profilesService" type="node" />
         <field id="videoContainer" type="node" />
         <field id="appController" type="node" />
         <field id="loungeService" type="node" />

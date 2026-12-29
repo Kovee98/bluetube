@@ -3,15 +3,21 @@ import "pkg:/source/utils/Types.bs"
 
 namespace HomeScreenUtils
 
-    function GetFeed(feedFileName as string, preferences as object) as object
+    function GetFeed(feedFileName as string, preferences as object, includeShorts = true as boolean) as object
         feed = StringUtils.ParseJsonSafe(ReadAsciiFile(feedFileName))
+        available = []
         for each item in feed
+            if item.id = "shorts" and (not includeShorts or preferences["content_feed.disable_shorts"] = true)
+                continue for
+            end if
             item.title = Tr(item.title)
 
             for each feedSource in item.feedSources
                 feedSource.title = Tr(feedSource.title)
             end for
+            available.Push(item)
         end for
+        feed = available
 
         homeLayout = preferences["misc.home_screen_layout"]
         if not IsArray(homeLayout) or homeLayout.Count() = 0

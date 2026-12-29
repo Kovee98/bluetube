@@ -14,6 +14,14 @@
       apiType: Invidious
       endpoint: auth_recommended
 
+- title: Shorts
+  id: shorts
+  feedSources:
+    - id: youtube_shorts
+      title: Shorts
+      apiType: Innertube
+      endpoint: shorts
+
 - title: Trending - Live
   id: trending_livestreams
   feedSources:

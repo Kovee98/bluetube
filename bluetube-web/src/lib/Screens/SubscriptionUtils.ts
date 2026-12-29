@@ -2,6 +2,7 @@
 
 export type ChannelForSort = {
   authorId: string;
+  author: string;
   latestUploadTimestamp: number;
 };
 
@@ -16,14 +17,12 @@ export type SeenState = {
 };
 
 // Channels you watched most recently come first (watchOrder: authorId -> rank, lower is
-// more recent). Channels you haven't watched lately follow, newest upload first.
+// more recent). Channels without watch history follow in alphabetical order.
 export function sortChannels<T extends ChannelForSort>(channels: T[], watchOrder?: Record<string, number>): T[] {
   const rank = (channel: T) => {
     const value = watchOrder?.[channel.authorId];
     return typeof value === "number" ? value : undefined;
   };
-  const upload = (channel: T) =>
-    typeof channel.latestUploadTimestamp === "number" ? channel.latestUploadTimestamp : -1;
   return [...channels].sort((a, b) => {
     const rankA = rank(a);
     const rankB = rank(b);
@@ -32,11 +31,19 @@ export function sortChannels<T extends ChannelForSort>(channels: T[], watchOrder
       if (rankA === undefined) order = 1;
       else if (rankB === undefined) order = -1;
       else order = rankA - rankB;
-    } else {
-      order = upload(b) - upload(a);
     }
-    return order || (a.authorId < b.authorId ? -1 : a.authorId > b.authorId ? 1 : 0);
+    return order || a.author.toLowerCase().localeCompare(b.author.toLowerCase()) ||
+      (a.authorId < b.authorId ? -1 : a.authorId > b.authorId ? 1 : 0);
   });
+}
+
+export function mergeWatchOrder(cached: Record<string, number>, recent: Record<string, number>): Record<string, number> {
+  const merged = { ...recent };
+  let rank = Object.keys(recent).length;
+  for (const [authorId] of Object.entries(cached).sort(([, a], [, b]) => a - b)) {
+    if (!Object.hasOwn(merged, authorId)) merged[authorId] = rank++;
+  }
+  return merged;
 }
 
 // Collects resume progress (videoId -> percent) and watch order (authorId -> rank, 0 is the

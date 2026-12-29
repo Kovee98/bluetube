@@ -54,6 +54,7 @@ namespace Innertube
         feeds = ParseResponseDataForFeeds(response.Json(), {
             request: request
             disableShorts: disableShorts
+            onlyShorts: OptionUtils.GetOrDefault(options, "onlyShorts", false)
         })
 
         result = {

@@ -1,0 +1,54 @@
+name: Pre-release
+
+# Every push to dev rebuilds the `pre-release` GitHub prerelease, which a test Roku can opt into
+# from web Settings > Developer > BlueTube Library version > Pre-release. Prereleases are never
+# served by /releases/latest, so Store installs on the default track are unaffected.
+# The packages are unsigned, so no Roku device or signing secrets are needed.
+on:
+  push:
+    branches: ["dev"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+jobs:
+  prerelease:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Use Node.js 22.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Stamp commit hash
+        run: npm run manifest-git-hash
+
+      - name: Build unsigned packages
+        run: npm run build:unsigned
+
+      - name: Extract changelog
+        run: |
+          latest_release=$(awk 'BEGIN { RS="## \\[" } NR==2 { print "## ["$0 }' CHANGELOG.md)
+          echo -e "\n$latest_release" >> docs/prerelease-changelog.md
+
+      - name: Publish Pre-release
+        run: |
+          ls -l release
+          gh release delete pre-release --cleanup-tag --yes || true
+          gh release create pre-release release/bluetube-lib.zip release/bluetube-app.zip \
+            --target "$GITHUB_SHA" --prerelease --title Pre-release --notes-file docs/prerelease-changelog.md
+        env:
+          GH_TOKEN: ${{ github.token }}

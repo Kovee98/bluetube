@@ -437,6 +437,8 @@ namespace Locale
         ThankYou = "Thank you for using BlueTube."
         FeedbackLinks = "You have feedback? Let us know by %IssueStart%creating an issue on Github%IssueEnd%."
         PlayletLibVersionLatestDefault = "Latest (default)"
+        PlayletLibVersionPrerelease = "Pre-release"
+        PlayletLibVersionNotPublished = "not published"
         Apply = "Apply"
         PlayletLibVersionChangeDialog1 = "Are you sure you want to change the BlueTube Library version to %1?"
         PlayletLibVersionChangeDialog2 = "This will restart BlueTube."

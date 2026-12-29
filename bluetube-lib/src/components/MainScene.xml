@@ -69,6 +69,7 @@
                 invidious="bind:../Invidious"
                 notifications="bind:../Notifications"
                 preferences="bind:../Preferences"
+                profilesService="bind:../ProfilesService"
                 loungeService="bind:../LoungeService"
                 jobQueue="bind:/JobQueue" />
 

@@ -100,7 +100,11 @@ function OnRowItemSelected(index as object) as void
     if rowItem.type = "video"
         videoId = rowItem.videoId
         LogInfo("Play video: " + videoId)
-        m.videoQueue.playVideo = rowItem
+        if IsShortsRow(row)
+            PlayShortsFromItem(rowItem)
+        else
+            m.videoQueue.playVideo = rowItem
+        end if
     else if rowItem.type = "playlist"
         playlistId = rowItem.playlistId
         LogInfo("Open playlist: " + playlistId)
@@ -148,7 +152,11 @@ function GetContextMenuOptionsForItem(rowItem as object) as object
     options = []
 
     if rowItem.type = "video"
-        options.push(ContextMenuUtils.CreateOption(Tr(Locale.ContextMenu.PlayVideo), m.videoQueue, "FuncPlayVideo", [rowItem]))
+        if IsShortsRow(rowItem.GetParent())
+            options.push(ContextMenuUtils.CreateOption(Tr(Locale.ContextMenu.PlayVideo), m.top, "PlayShortsFromItem", [rowItem]))
+        else
+            options.push(ContextMenuUtils.CreateOption(Tr(Locale.ContextMenu.PlayVideo), m.videoQueue, "FuncPlayVideo", [rowItem]))
+        end if
         options.push(ContextMenuUtils.CreateOption(Tr(Locale.ContextMenu.QueueVideo), m.videoQueue, "FuncAddToQueueVideo", [rowItem]))
 
         authorId = rowItem.authorId
@@ -182,6 +190,33 @@ end function
 
 function OpenPlaylist(playlist as object)
     PlaylistUtils.Open(playlist)
+end function
+
+function IsShortsRow(row as dynamic) as boolean
+    if row = invalid or not row.hasField("feedSources")
+        return false
+    end if
+    sources = row.feedSources
+    return IsArray(sources) and sources.Count() > 0 and sources[0].id = "youtube_shorts"
+end function
+
+function PlayShortsFromItem(item as object) as void
+    row = item.GetParent()
+    if not IsShortsRow(row)
+        LogWarn("Cannot play Shorts: selected item is no longer in the Shorts row")
+        return
+    end if
+    sequence = []
+    for each child in row.GetChildren(-1, 0)
+        if child.IsSameNode(item) or (sequence.Count() > 0 and child.type = "video")
+            sequence.Push(child)
+        end if
+    end for
+    if sequence.Count() = 0
+        LogWarn("Cannot play Shorts: selected item was not found")
+        return
+    end if
+    m.videoQueue.playSequence = sequence
 end function
 
 function IsWatchLaterRow(row as object) as boolean

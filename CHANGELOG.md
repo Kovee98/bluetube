@@ -9,12 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Home has a Shorts row. Pick any Short to play it and automatically continue through the remaining Shorts in the row.
 - Press the star (\*) button on a focused video for its options, including Save to Watch later and Save to playlist (adds to or removes from your YouTube playlists). Holding star still opens the queue.
 - Library has a Watch later row for YouTube profiles.
+- Web Settings > Developer > BlueTube Library version has a Pre-release option that follows the newest build from the dev branch. Pre-release replaces the old Canary channel.
 - Reorder videos in your YouTube playlists and Watch later: choose Move video from the star menu, use Up/Down, then OK to save or Back to cancel. Move to top and Remove from playlist are also available.
 
 ### Fixed
 
+- Subscriptions keeps channels in last-watched order even when account history is delayed or a channel is outside its recent history window.
 - Aligned the collapsed sidebar logo with the navigation icons and gave Library its own icon.
 - Fixed a Library history error that could leave video playback stuck on a black screen with the loading spinner and make Back unresponsive.
 - Comments now try every comments section YouTube returns, use the playback session identity, and fall back from an Invidious instance to YouTube when the instance has none.
@@ -27,7 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Library now shows only your account: Watch history, Playlists, then Liked videos (YouTube profiles). Sign in to a profile to use it.
 - The player's Like button now likes and unlikes videos on your YouTube account and shows the video's current like state. It asks you to sign in to a YouTube profile when none is active.
 - Comments open in a panel on the right side of the player instead of a dialog, so you can read several at once while the video keeps playing. Use Up/Down to scroll (more load as you go), Play/Pause to pause, and Back or Left to close.
-- Subscriptions lists channels by when you last watched them, most recent first. Playing a video moves its channel to the top.
+- Subscriptions lists channels by when you last watched them, most recent first. Channels with no known watch history appear alphabetically at the bottom.
 - The Subscriptions new-video dot stays on a channel until you've focused (or hovered on the web) its new videos, instead of clearing as soon as the channel is selected.
 
 ### Removed

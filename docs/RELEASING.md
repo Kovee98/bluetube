@@ -2,31 +2,22 @@
 
 # Releasing
 
-The release process for BlueTube is very simple, since most of the work is automated.
-The automation makes `canary` releases.
-
 ```makefile
-canary release + QA = stable version
+pre-release + QA = stable version
 ```
 
-These are mostly the steps when releasing a new version:
+## Pre-release (test Roku only)
 
-## BlueTube lib
+- Push to `dev`. The [Pre-release](https://github.com/Kovee98/bluetube/actions/workflows/prerelease.yml) workflow replaces the [`pre-release`](https://github.com/Kovee98/bluetube/releases/tag/pre-release) GitHub prerelease.
+- On the test Roku, set web Settings → Developer → **BlueTube Library version** to **Pre-release** and click **Apply**.
+- Store installs are unaffected: they load the latest stable release.
 
-- Use the [Release trigger](https://github.com/Kovee98/bluetube/actions/workflows/release-trigger.yml) to trigger a release
-  - Run workflow from **main** branch
-  - Set the new version in the format X.Y.Z
-- Wait for the PR to be created
-- Inspect PR, wait for CI and merge
-- Wait for CI on main branch to create the `canary` release
-- Edit [`canary`](https://github.com/Kovee98/bluetube/releases/tag/canary) release
-  - Tag: `v$VERSION`
-  - Title: `v$VERSION`
-  - Body: the content from CHANGELOG.md for this version
-    - This should be already included, just remove the notes about testing the canary release
-  - Uncheck `Set as a pre-release`
-  - Check `Set as the latest release`
-  - Click `update release`
+## Stable (all Rokus)
+
+- Move the `## [Unreleased]` notes in CHANGELOG.md under `## [X.Y.Z] - YYYY-MM-DD` and push to `dev`.
+- Create a GitHub release targeting `dev` with tag and title `X.Y.Z` (no `v`), body from CHANGELOG.md.
+  - Leave **Set as a pre-release** unchecked; check **Set as the latest release**.
+- The [Release assets](https://github.com/Kovee98/bluetube/actions/workflows/release-assets.yml) workflow attaches the packages a few minutes later.
 
 **The newest BlueTube lib is now LIVE**
 

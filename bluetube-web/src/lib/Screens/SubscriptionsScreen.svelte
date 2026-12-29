@@ -17,6 +17,7 @@
     loadSeenState,
     loadWatchOrder,
     markSeen,
+    mergeWatchOrder,
     pendingUnseenVideoIds,
     saveSeenState,
     saveWatchOrder,
@@ -60,8 +61,6 @@
   let historyLoadedAt = 0;
   let historyLoading = false;
   let historyRequestId = 0;
-  let navHovered = false;
-  let navFocused = false;
   let seenState: SeenState | undefined;
   let seenProfileId = "";
   let requestId = 0;
@@ -120,7 +119,11 @@
     channelsError = false;
     uploadDatesIncomplete = false;
     channelsLoading = !!context;
-    if (!context) return;
+    if (!context) {
+      historyRequestId++;
+      historyKey = "";
+      return;
+    }
     ensureWatchHistory(context, profileId, forceHistory);
     const items = new Map<string, SubscriptionChannel>();
     const continuations = new Set<string>();
@@ -198,18 +201,17 @@
     loadWatchHistory().then((history) => {
       if (disposed || currentRequest !== historyRequestId) return;
       historyLoading = false;
+      if (!history) return;
       historyLoadedAt = Date.now();
       watchProgress = history.progress;
-      watchOrder = history.order;
+      watchOrder = mergeWatchOrder(watchOrder, history.order);
       saveWatchOrder(profileId, watchOrder);
       resortChannels();
     });
   }
 
-  // Applies the latest watch order to the channel list, unless the user is browsing the
-  // channel list (then the new order is used on the next load).
   function resortChannels() {
-    if (navHovered || navFocused || channels.length < 2) return;
+    if (channels.length < 2) return;
     const sorted = sortChannels(channels, watchOrder);
     if (sorted.every((channel, index) => channel === channels[index])) return;
     channels = sorted;
@@ -228,13 +230,14 @@
           endpoint: "watch_history",
           state: { queryParams: continuation ? { continuation } : {} },
         });
-        if (!Array.isArray(result?.items)) break;
+        if (!Array.isArray(result?.items)) throw new Error("Invalid watch history response");
         items.push(...result.items);
         if (!result.continuation || result.continuation === continuation) break;
         continuation = result.continuation;
       }
     } catch (error) {
       console.warn("Failed to load watch history for subscriptions", error);
+      if (!items.length) return undefined;
     }
     return summarizeWatchHistory(items);
   }
@@ -376,10 +379,6 @@
         <nav
           aria-label={$translate("Subscriptions")}
           class="channel-nav"
-          on:mouseenter={() => navHovered = true}
-          on:mouseleave={() => navHovered = false}
-          on:focusin={() => navFocused = true}
-          on:focusout={() => navFocused = false}
         >
           <button
             class="channel-button"

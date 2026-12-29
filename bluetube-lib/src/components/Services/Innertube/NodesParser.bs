@@ -413,17 +413,17 @@ namespace Innertube
 
         isUpcoming = false
         liveNow = false
+        isShort = false
 
         thumbnailOverlays = nodeData["thumbnailOverlays"]
         if IsArray(thumbnailOverlays)
             for each overlay in thumbnailOverlays
                 parsedTimeStatusRenderer = ParseThumbnailOverlayTimeStatusRenderer(overlay)
                 if parsedTimeStatusRenderer <> invalid
-                    if parsedTimeStatusRenderer.isShort
-                        if context.disableShorts = true
-                            LogInfo("Skipping Short based on user settings")
-                            return invalid
-                        end if
+                    isShort = isShort or parsedTimeStatusRenderer.isShort
+                    if isShort and context.disableShorts = true
+                        LogInfo("Skipping Short based on user settings")
+                        return invalid
                     end if
 
                     liveNow = liveNow or parsedTimeStatusRenderer.isLive
@@ -467,7 +467,7 @@ namespace Innertube
             video["premiereTimestamp"] = premiereTimestamp
         end if
 
-        PushFeedItem(video, context)
+        PushFeedItem(video, context, isShort)
         return invalid
     end function
 
@@ -607,17 +607,17 @@ namespace Innertube
         end if
 
         isUpcoming = false
+        isShort = false
         liveNow = ValidString(ObjectUtils.Dig(nodeData, ["badges", 0, "metadataBadgeRenderer", "icon", "iconType"])) = "LIVE"
         thumbnailOverlays = nodeData["thumbnailOverlays"]
         if IsArray(thumbnailOverlays)
             for each overlay in thumbnailOverlays
                 parsedTimeStatusRenderer = ParseThumbnailOverlayTimeStatusRenderer(overlay)
                 if parsedTimeStatusRenderer <> invalid
-                    if parsedTimeStatusRenderer.isShort
-                        if context.disableShorts = true
-                            LogInfo("Skipping Short based on user settings")
-                            return invalid
-                        end if
+                    isShort = isShort or parsedTimeStatusRenderer.isShort
+                    if isShort and context.disableShorts = true
+                        LogInfo("Skipping Short based on user settings")
+                        return invalid
                     end if
 
                     liveNow = liveNow or parsedTimeStatusRenderer.isLive
@@ -649,7 +649,7 @@ namespace Innertube
             video["isUpcoming"] = true
             video["premiereTimestamp"] = premiereTimestamp
         end if
-        PushFeedItem(video, context)
+        PushFeedItem(video, context, isShort)
         return invalid
     end function
 
@@ -799,17 +799,17 @@ namespace Innertube
         end if
 
         isUpcoming = false
+        isShort = false
         liveNow = ValidString(ObjectUtils.Dig(nodeData, ["badges", 0, "metadataBadgeRenderer", "icon", "iconType"])) = "LIVE"
         thumbnailOverlays = nodeData["thumbnailOverlays"]
         if IsArray(thumbnailOverlays)
             for each overlay in thumbnailOverlays
                 parsedTimeStatusRenderer = ParseThumbnailOverlayTimeStatusRenderer(overlay)
                 if parsedTimeStatusRenderer <> invalid
-                    if parsedTimeStatusRenderer.isShort
-                        if context.disableShorts = true
-                            LogInfo("Skipping Short based on user settings")
-                            return invalid
-                        end if
+                    isShort = isShort or parsedTimeStatusRenderer.isShort
+                    if isShort and context.disableShorts = true
+                        LogInfo("Skipping Short based on user settings")
+                        return invalid
                     end if
 
                     liveNow = liveNow or parsedTimeStatusRenderer.isLive
@@ -832,7 +832,7 @@ namespace Innertube
             "isUpcoming": isUpcoming
         }
 
-        PushFeedItem(video, context)
+        PushFeedItem(video, context, isShort)
         return invalid
     end function
 
@@ -1289,7 +1289,7 @@ namespace Innertube
             "videoThumbnails": videoThumbnails
         }
 
-        PushFeedItem(video, context)
+        PushFeedItem(video, context, true)
         return invalid
     end function
 
@@ -1380,7 +1380,7 @@ namespace Innertube
             "videoThumbnails": videoThumbnails
         }
 
-        PushFeedItem(video, context)
+        PushFeedItem(video, context, true)
         return invalid
     end function
 
@@ -1516,17 +1516,17 @@ namespace Innertube
         lengthText = ""
         isUpcoming = false
         liveNow = false
+        isShort = false
         percentDurationWatched = 0
         thumbnailOverlays = ObjectUtils.Dig(nodeData, ["header", "tileHeaderRenderer", "thumbnailOverlays"])
         if IsArray(thumbnailOverlays)
             for each overlay in thumbnailOverlays
                 parsedTimeStatusRenderer = ParseThumbnailOverlayTimeStatusRenderer(overlay)
                 if parsedTimeStatusRenderer <> invalid
-                    if parsedTimeStatusRenderer.isShort
-                        if context.disableShorts = true
-                            LogInfo("Skipping Short based on user settings")
-                            return invalid
-                        end if
+                    isShort = isShort or parsedTimeStatusRenderer.isShort
+                    if isShort and context.disableShorts = true
+                        LogInfo("Skipping Short based on user settings")
+                        return invalid
                     end if
 
                     maybeLengthText = parsedTimeStatusRenderer.text
@@ -1586,7 +1586,7 @@ namespace Innertube
             video["authorId"] = authorId
         end if
 
-        PushFeedItem(video, context)
+        PushFeedItem(video, context, isShort)
         return invalid
     end function
 
@@ -1634,7 +1634,7 @@ namespace Innertube
             video["authorId"] = authorId
         end if
 
-        PushFeedItem(video, context)
+        PushFeedItem(video, context, true)
         return invalid
     end function
 
@@ -2192,7 +2192,10 @@ namespace Innertube
         }
     end function
 
-    function PushFeedItem(item as object, context as object) as void
+    function PushFeedItem(item as object, context as object, isShort = false as boolean) as void
+        if context.onlyShorts = true and not isShort
+            return
+        end if
         if context.currentFeed = invalid
             context.currentFeed = {
                 "title": ""

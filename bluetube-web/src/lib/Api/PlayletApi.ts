@@ -242,9 +242,9 @@ export class PlayletApi {
             link: `https://github.com/Kovee98/bluetube/releases/download/${tag}/bluetube-lib.zip`,
             type: 'custom'
         }]
-        // When an official release is out, it replaces the current canary release.
+        // When an official release is out, it replaces the current pre-release.
         // To avoid the "not found" error, we fallback to the default "latest" release.
-        if (tag === "canary") {
+        if (tag === "pre-release") {
             urls.push({
                 link: `https://github.com/Kovee98/bluetube/releases/latest/download/bluetube-lib.squashfs.pkg`,
                 type: 'custom'

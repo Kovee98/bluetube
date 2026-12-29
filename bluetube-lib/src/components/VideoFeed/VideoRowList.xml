@@ -1,5 +1,6 @@
 <component name="VideoRowList" extends="RowList" includes="AutoBind,ContextMenuProvider,Disposable">
     <interface>
+        <function name="PlayShortsFromItem" />
         <field id="appController" type="node" bind="/AppController" />
         <field id="invidious" type="node" bind="/Invidious" />
         <field id="profilesService" type="node" bind="/ProfilesService" />
