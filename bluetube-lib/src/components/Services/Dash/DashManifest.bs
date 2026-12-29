@@ -20,6 +20,8 @@ class DashManifest
     public invidiousInstance as dynamic
     public disableAutoDubbed as boolean
     private canDecodeAv1Cache as dynamic
+    ' { long, short } in pixels; looked up from the device when invalid.
+    public maxVideoSize as dynamic
 
     function new(invidiousInstance as string, disableAutoDubbed = false as boolean)
         m.invidiousInstance = invidiousInstance
@@ -60,6 +62,13 @@ class DashManifest
         groupings = m.CreateFormatGroupings(adaptiveFormats, metadata.isPostLiveDvr, isLive)
         audioGroups = groupings.audio
         videoGroups = groupings.video
+
+        ' The player can pick streams larger than the device outputs, like 1440x2560
+        ' Shorts on a 1080p TV, then fails a few seconds in when it switches to them.
+        sizedVideoGroups = m.FilterOversizedVideoGroups(videoGroups, m.GetMaxVideoSize())
+        if m.HasPlayableVideoGroup(sizedVideoGroups)
+            videoGroups = sizedVideoGroups
+        end if
 
         filteredVideoGroups = m.FilterVideoGroups(videoGroups, qualityFilter)
         ' The player skips video sets it can't play (webm container, undecodable codec).
@@ -390,6 +399,37 @@ class DashManifest
             m.canDecodeAv1Cache = CodecCapabilities.CanDecodeAv1()
         end if
         return m.canDecodeAv1Cache
+    end function
+
+    function GetMaxVideoSize() as dynamic
+        if m.maxVideoSize = invalid
+            m.maxVideoSize = CodecCapabilities.MaxVideoSize()
+        end if
+        return m.maxVideoSize
+    end function
+
+    ' Drops video streams that don't fit maxSize ({ long, short }) in either orientation.
+    function FilterOversizedVideoGroups(videoGroups as object, maxSize as dynamic) as object
+        if maxSize = invalid
+            return videoGroups
+        end if
+
+        filteredGroups = []
+        for each group in videoGroups
+            filteredStreams = []
+            for each stream in group
+                width = ValidInt(stream.width)
+                height = ValidInt(stream.height)
+                if width <= 0 or height <= 0 or (MathUtils.Max(width, height) <= maxSize.long and MathUtils.Min(width, height) <= maxSize.short)
+                    filteredStreams.Push(stream)
+                end if
+            end for
+
+            if filteredStreams.Count() > 0
+                filteredGroups.Push(filteredStreams)
+            end if
+        end for
+        return filteredGroups
     end function
 
     function IsVideoFormatIncluded(stream as object, qualityFilter as object) as boolean

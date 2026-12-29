@@ -1,3 +1,5 @@
+import "pkg:/source/utils/Types.bs"
+
 namespace CodecCapabilities
     ' YouTube serves streams above 1080p only as AV1 (mp4) and VP9 (webm), and the
     ' player only plays fragmented MP4 in DASH - so AV1 decoding is what decides
@@ -6,5 +8,23 @@ namespace CodecCapabilities
         devInfo = CreateObject("roDeviceInfo")
         canDecode = devInfo.CanDecodeVideo({ "codec": "av1" })
         return canDecode.result = true
+    end function
+
+    ' The largest video the device outputs, as { long, short } sides so portrait
+    ' video (Shorts) can be checked too. Invalid when the video mode is unknown.
+    function MaxVideoSize() as dynamic
+        return MaxVideoSizeForMode(CreateObject("roDeviceInfo").GetVideoMode())
+    end function
+
+    ' Video modes look like "1080p", "1080i50" or "2160p60".
+    function MaxVideoSizeForMode(videoMode as dynamic) as dynamic
+        if not IsString(videoMode)
+            return invalid
+        end if
+        lines = videoMode.toInt()
+        if lines <= 0
+            return invalid
+        end if
+        return { long: Cint(lines * 16 / 9), short: lines }
     end function
 end namespace

@@ -142,6 +142,45 @@ namespace Tests
             m.assertEqual(manifest.FormatDuration(10000), "PT10.000S")
         end function
 
+        @describe("DashManifest.FilterOversizedVideoGroups")
+
+        function VideoSizes(groups as object) as object
+            sizes = []
+            for each group in groups
+                for each stream in group
+                    sizes.Push(`${stream.width}x${stream.height}`)
+                end for
+            end for
+            return sizes
+        end function
+
+        @it("drops portrait streams beyond a 1080p device in either dimension, keeping 1080x1920")
+        function _()
+            manifest = new DashManifest("")
+            groups = [
+                [{ width: 1440, height: 2560 }, { width: 1080, height: 1920 }, { width: 720, height: 1280 }]
+                [{ width: 2160, height: 2880 }]
+            ]
+            filtered = manifest.FilterOversizedVideoGroups(groups, CodecCapabilities.MaxVideoSizeForMode("1080p"))
+            m.assertEqual(m.VideoSizes(filtered), ["1080x1920", "720x1280"])
+        end function
+
+        @it("drops landscape streams beyond the device, and keeps everything a 4K device can show")
+        function _()
+            manifest = new DashManifest("")
+            groups = [[{ width: 3840, height: 2160 }, { width: 1920, height: 1080 }], [{ width: 2160, height: 2880 }]]
+            m.assertEqual(m.VideoSizes(manifest.FilterOversizedVideoGroups(groups, CodecCapabilities.MaxVideoSizeForMode("1080p60"))), ["1920x1080"])
+            m.assertEqual(m.VideoSizes(manifest.FilterOversizedVideoGroups(groups, CodecCapabilities.MaxVideoSizeForMode("2160p60"))), ["3840x2160", "1920x1080", "2160x2880"])
+        end function
+
+        @it("keeps streams without a size, and everything when the video mode is unknown")
+        function _()
+            manifest = new DashManifest("")
+            groups = [[{ width: 1440, height: 2560 }, { itag: "1" }]]
+            m.assertEqual(manifest.FilterOversizedVideoGroups(groups, CodecCapabilities.MaxVideoSizeForMode("1080p"))[0].Count(), 1)
+            m.assertEqual(manifest.FilterOversizedVideoGroups(groups, CodecCapabilities.MaxVideoSizeForMode("")), groups)
+        end function
+
     end class
 
 end namespace

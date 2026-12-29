@@ -33,8 +33,20 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Stamp commit hash
-        run: npm run manifest-git-hash
+      - name: Stamp commit hash and version
+        run: |
+          npm run manifest-git-hash
+          # package.json's version is stale; stable releases stamp theirs from the tag. Use the
+          # latest stable tag here so Info shows a real version and the update check stays quiet.
+          version=$(gh api "repos/${GITHUB_REPOSITORY}/releases/latest" --jq .tag_name | sed 's/^v//')
+          if [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            npm version "$version" --no-git-tag-version --allow-same-version
+            npm run version-sync
+          else
+            echo "::warning::Latest release tag '$version' is not X.Y.Z; using package.json's version"
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
 
       - name: Build unsigned packages
         run: npm run build:unsigned

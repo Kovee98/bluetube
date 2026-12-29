@@ -1,0 +1,42 @@
+import "pkg:/components/Screens/HomeScreen/HomeScreenUtils.bs"
+
+namespace Tests
+
+    @suite
+    class HomeScreenLayoutTests extends Rooibos.BaseTestSuite
+
+        @describe("HomeScreenUtils.InsertSectionAfter")
+
+        @it("places a new section right after its anchor in a saved layout")
+        function _()
+            layout = [{ id: "subscriptions", enabled: true }, { id: "recommended", enabled: false }, { id: "popular", enabled: true }]
+            result = HomeScreenUtils.InsertSectionAfter(layout, { id: "shorts", enabled: true }, "recommended")
+            m.assertEqual(HomeLayoutIds(result), "subscriptions,recommended,shorts,popular")
+        end function
+
+        @it("places the section first when the anchor is missing")
+        function _()
+            layout = [{ id: "subscriptions", enabled: true }, { id: "popular", enabled: true }]
+            result = HomeScreenUtils.InsertSectionAfter(layout, { id: "shorts", enabled: true }, "recommended")
+            m.assertEqual(HomeLayoutIds(result), "shorts,subscriptions,popular")
+        end function
+
+        @it("keeps a layout that already has the section, including its position and enabled state")
+        function _()
+            layout = [{ id: "shorts", enabled: false }, { id: "recommended", enabled: true }]
+            result = HomeScreenUtils.InsertSectionAfter(layout, { id: "shorts", enabled: true }, "recommended")
+            m.assertEqual(HomeLayoutIds(result), "shorts,recommended")
+            m.assertFalse(result[0].enabled)
+        end function
+
+    end class
+
+    function HomeLayoutIds(layout as object) as string
+        ids = []
+        for each item in layout
+            ids.Push(item.id)
+        end for
+        return ids.Join(",")
+    end function
+
+end namespace

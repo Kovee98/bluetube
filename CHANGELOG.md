@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Home has a Shorts row. Pick any Short to play it and automatically continue through the remaining Shorts in the row.
+- Home has a Shorts row, right after Recommended. Pick any Short to play it and automatically continue through the remaining Shorts in the row.
 - Press the star (\*) button on a focused video for its options, including Save to Watch later and Save to playlist (adds to or removes from your YouTube playlists). Holding star still opens the queue.
 - Library has a Watch later row for YouTube profiles.
 - Web Settings > Developer > BlueTube Library version has a Pre-release option that follows the newest build from the dev branch. Pre-release replaces the old Canary channel.
@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Some Shorts stopped with a playback error a few seconds in on 1080p Rokus. BlueTube now skips video streams larger than the Roku can display.
 - Subscriptions keeps channels in last-watched order even when account history is delayed or a channel is outside its recent history window.
 - Aligned the collapsed sidebar logo with the navigation icons and gave Library its own icon.
 - Fixed a Library history error that could leave video playback stuck on a black screen with the loading spinner and make Back unresponsive.

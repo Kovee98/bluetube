@@ -1,3 +1,4 @@
+import "pkg:/components/Screens/HomeScreen/HomeScreenUtils.bs"
 import "pkg:/source/utils/AssertUtils.bs"
 import "pkg:/source/utils/RegistryUtils.bs"
 import "pkg:/source/utils/StringUtils.bs"
@@ -223,6 +224,17 @@ function MigrateExistingPreferences(userPrefs as object) as boolean
             end if
         end if
         userPrefs.__version = 9
+        isDirty = true
+    end if
+
+    if userPrefs.__version = 9
+        ' Shorts joined the default home screen after Recommended. Saved layouts would otherwise
+        ' only get it appended as the last row, where it is easy to miss.
+        homeScreenLayout = userPrefs["misc.home_screen_layout"]
+        if IsArray(homeScreenLayout)
+            userPrefs["misc.home_screen_layout"] = HomeScreenUtils.InsertSectionAfter(homeScreenLayout, { id: "shorts", enabled: true }, "recommended")
+        end if
+        userPrefs.__version = 10
         isDirty = true
     end if
 

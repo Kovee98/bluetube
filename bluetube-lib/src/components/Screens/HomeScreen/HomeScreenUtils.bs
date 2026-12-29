@@ -51,4 +51,28 @@ namespace HomeScreenUtils
         return filteredFeed
     end function
 
+    ' Returns a copy of layout with section placed right after the anchor id, or first when the
+    ' anchor is missing. Layouts that already contain the section are returned unchanged.
+    function InsertSectionAfter(layout as object, section as object, anchorId as string) as object
+        for each item in layout
+            if IsAssociativeArray(item) and item.id = section.id
+                return layout
+            end if
+        end for
+
+        result = []
+        inserted = false
+        for each item in layout
+            result.Push(item)
+            if not inserted and IsAssociativeArray(item) and item.id = anchorId
+                result.Push(section)
+                inserted = true
+            end if
+        end for
+        if not inserted
+            result.Unshift(section)
+        end if
+        return result
+    end function
+
 end namespace
