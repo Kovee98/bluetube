@@ -216,7 +216,7 @@ function PlayShortsFromItem(item as object) as void
         LogWarn("Cannot play Shorts: selected item was not found")
         return
     end if
-    m.videoQueue.playSequence = sequence
+    m.videoQueue.playShorts = sequence
 end function
 
 function IsWatchLaterRow(row as object) as boolean

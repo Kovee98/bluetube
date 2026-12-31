@@ -12,6 +12,13 @@
         defaultValue: true,
       },
       {
+        displayText: "Loop Shorts",
+        key: "playback.loop_shorts",
+        description: "Replay a Short when it ends instead of moving to the next one",
+        type: "boolean",
+        defaultValue: false,
+      },
+      {
         displayText: "Preferred quality",
         key: "playback.preferred_quality",
         description: "Preferred video quality",

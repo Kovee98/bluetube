@@ -34,7 +34,8 @@ namespace Tests
 
         function CreatePlayer(videoId as string) as object
             player = CreateObject("roSGNode", "Node")
-            player.addFields({ close: false, content: m.CreateVideo(videoId) })
+            player.addFields({ close: false, content: m.CreateVideo(videoId), state: "" })
+            player.addField("preloadedContent", "node", false)
             return player
         end function
 
@@ -112,6 +113,70 @@ namespace Tests
             m.assertEqual(m.top.nowPlaying.videoId, "short3")
             m.assertEqual(row.getChildCount(), 3)
             m.assertEqual(m.top.content.getChild(3).videoId, "BBB")
+        end function
+
+        @it("preloads the next Short while one plays and hands it to the next player")
+        function preloadsNextShort()
+            jobQueue = CreateObject("roSGNode", "Node")
+            jobQueue.addField("request", "assocarray", false)
+            m.top.jobQueue = jobQueue
+            webServer = CreateObject("roSGNode", "Node")
+            webServer.addFields({ port: 8888 })
+            m.top.webServer = webServer
+            m.top.preferences = CreateObject("roSGNode", "Node")
+            row = CreateObject("roSGNode", "ContentNode")
+            row.appendChildren([m.CreateVideo("short1"), m.CreateVideo("short2")])
+            m.top.playShorts = [row.getChild(0), row.getChild(1)]
+            m.assertTrue(m.top.nowPlaying.isShort)
+
+            m.top.player.state = "playing"
+            OnWatchPlayerState()
+
+            request = jobQueue.request
+            m.assertEqual(request.jobName, Jobs.VideoContentJob)
+            preloaded = request.input.content
+            m.assertEqual(preloaded.videoId, "short2")
+
+            preloaded.url = "http://127.0.0.1:8888/api/dash"
+            OnShortPreloadDone(m.JobDoneEvent(request.input._callback, true))
+            m.assertTrue(m.node.preloadReady)
+            ' the same path a finished Short takes (PlayNext): close the player, move the index, play.
+            m.top.next = true
+
+            m.assertEqual(m.top.index, 1)
+            m.assertEqual(m.top.nowPlaying.videoId, "short2")
+            m.assertTrue(m.top.player.preloadedContent.isSameNode(preloaded))
+            ' handed over once, not kept for a later play
+            m.assertEqual(m.node.preloadVideoId, "")
+            m.assertInvalid(m.node.preloadContent)
+        end function
+
+        @it("does not preload when the next item is not a Short")
+        function noPreloadAfterLastShort()
+            jobQueue = CreateObject("roSGNode", "Node")
+            jobQueue.addField("request", "assocarray", false)
+            m.top.jobQueue = jobQueue
+            m.top.webServer = CreateObject("roSGNode", "Node")
+            m.top.preferences = CreateObject("roSGNode", "Node")
+            m.top.playShorts = [m.CreateVideo("short1")]
+
+            m.top.player.state = "playing"
+            OnWatchPlayerState()
+
+            m.assertInvalid(ValidAssociativeArray(jobQueue.request).jobName)
+        end function
+
+        function JobDoneEvent(callback as object, success as boolean) as object
+            return {
+                getRoSGNode: function() as object
+                    return m.callback
+                end function
+                getInfo: function() as object
+                    return { success: m.success, cancel: false }
+                end function
+                callback: callback
+                success: success
+            }
         end function
 
     end class

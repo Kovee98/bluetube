@@ -1,6 +1,7 @@
 import "pkg:/components/Services/Invidious/InvidiousToContentNode.bs"
 import "pkg:/source/utils/FocusManagement.bs"
 import "pkg:/source/utils/Logging.bs"
+import "pkg:/source/utils/Types.bs"
 
 namespace VideoQueueUtils
 
@@ -100,6 +101,24 @@ namespace VideoQueueUtils
             return true
         end if
         return false
+    end function
+
+    ' Whether the queue item at index + offset is a Short started from the Shorts row.
+    function IsShortAt(videoQueue as object, offset = 0 as integer) as boolean
+        if videoQueue = invalid
+            return false
+        end if
+        content = videoQueue.content
+        index = videoQueue.index
+        if content = invalid or index + offset < 0
+            return false
+        end if
+        node = content.getChild(index + offset)
+        return node <> invalid and ValidBool(node.isShort)
+    end function
+
+    function ShouldLoopShort(videoQueue as object, preferences as object) as boolean
+        return preferences <> invalid and ValidBool(preferences["playback.loop_shorts"]) and IsShortAt(videoQueue)
     end function
 
     function PlayNext(videoQueue as object, invidiousNode as object, preferences as object) as boolean

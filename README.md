@@ -31,7 +31,9 @@ with YouTube or Google.
   when watch history is available. Recently watched channels appear first;
   channels with no known watch history appear alphabetically at the bottom.
 - **Shorts**: pick a Short on Home to automatically play the rest of the row in
-  order. The row is hidden when **Disable Shorts** is on.
+  order. Press **Down**/**Up** for the next/previous Short; OK, Play/Pause,
+  Left/Right, and FF/RW work as usual. Turn on **Loop Shorts** in Settings to
+  replay each Short instead. The row is hidden when **Disable Shorts** is on.
 - 📚 **Library**: your account's watch history, Watch later, playlists, and
   liked videos (Watch later and liked videos need a YouTube profile)
 - 👍 **Like** videos from the player; likes are saved to your YouTube account

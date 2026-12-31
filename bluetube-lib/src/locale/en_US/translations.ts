@@ -821,6 +821,14 @@
         <translation>When you finish a video, another plays automatically</translation>
     </message>
     <message>
+        <source>Loop Shorts</source>
+        <translation>Loop Shorts</translation>
+    </message>
+    <message>
+        <source>Replay a Short when it ends instead of moving to the next one</source>
+        <translation>Replay a Short when it ends instead of moving to the next one</translation>
+    </message>
+    <message>
         <source>Preferred quality</source>
         <translation>Preferred quality</translation>
     </message>

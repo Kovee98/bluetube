@@ -641,6 +641,50 @@ namespace Tests
             m.assertTrue(m.top.videoQueue.closePlayer, "no next video -> the finish closed the player")
         end function
 
+        function QueueShorts(index as integer) as object
+            content = CreateObject("roSGNode", "ContentNode")
+            for each videoId in ["s1", "s2", "s3"]
+                child = content.createChild("ContentNode")
+                child.addFields({ videoId: videoId, isShort: true })
+            end for
+            videoQueue = m.top.videoQueue
+            videoQueue.addFields({ content: content, index: index, previous: false, next: false })
+            return videoQueue
+        end function
+
+        @it("Loop Shorts replays a finished Short instead of closing")
+        function _()
+            m.QueueShorts(2)
+            m.top.preferences.addFields({ "playback.loop_shorts": true })
+            m.top.duration = 100
+            m.top.callFunc("TestSeedSponsorBlock", m.ManualSegment(90.0, 99.5))
+            m.top.position = 92.0
+
+            m.top.callFunc("TestKey", RemoteKeys.Ok, true)
+            m.assertFalse(m.top.videoQueue.closePlayer, "the Short looped instead of closing")
+            m.assertEqual(m.top.seek, 0.0, "the loop seeks back to the start")
+        end function
+
+        @it("Up and Down move between Shorts while the HUD is hidden")
+        function _()
+            videoQueue = m.QueueShorts(1)
+
+            m.top.callFunc("TestKey", RemoteKeys.Down, true)
+            m.assertTrue(videoQueue.next, "Down -> next Short")
+            m.top.callFunc("TestKey", RemoteKeys.Up, true)
+            m.assertTrue(videoQueue.previous, "Up -> previous Short")
+            m.assertFalse(m.Snap().chromeShown, "Shorts navigation does not reveal the HUD")
+        end function
+
+        @it("Down reveals the HUD on the last Short")
+        function _()
+            videoQueue = m.QueueShorts(2)
+
+            m.top.callFunc("TestKey", RemoteKeys.Down, true)
+            m.assertFalse(videoQueue.next)
+            m.assertTrue(m.Snap().chromeShown)
+        end function
+
         ' =========================================================================================
         ' SponsorBlock skip — the device lands a seek on the sync frame BEFORE its target when it can't seek
         ' accurately (measured 3.3-6.7s short); the position ticks then echo the target before the landing.

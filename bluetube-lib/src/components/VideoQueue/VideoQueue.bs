@@ -1,5 +1,7 @@
 #const USE_DEV_PLAYER = true
 
+import "pkg:/components/JobSystem/Jobs.bs"
+import "pkg:/components/JobSystem/JobSystem.bs"
 import "pkg:/components/Services/LoungeService/LoungeMessages.bs"
 import "pkg:/components/VideoFeed/FeedLoadState.bs"
 import "pkg:/components/VideoQueue/Notifications/VideoQueueNotificationUtils.bs"
@@ -14,6 +16,10 @@ function Init()
     m.top.content = m.content
     m.content.addField("index", "integer", false)
     m.content.index = m.top.index
+    m.preloadJob = invalid
+    m.preloadVideoId = ""
+    m.preloadContent = invalid
+    m.preloadReady = false
 end function
 
 function OnIndexChange()
@@ -53,6 +59,10 @@ function OnPlay() as void
         m.top.nowPlaying = invalid
         return
     end if
+    preloaded = TakePreloadedContent(videoNode.videoId)
+    if preloaded <> invalid and player.hasField("preloadedContent")
+        player.preloadedContent = preloaded
+    end if
     player@.PlayWithContent(videoNode)
     m.top.player = player
     m.top.nowPlaying = videoNode
@@ -65,10 +75,20 @@ function ObserveWatchPlayer() as void
     m.watchPlayer = m.top.player
     m.watchProfileId = CurrentWatchProfileId()
     m.recordedWatch = false
-    if m.watchPlayer <> invalid and m.watchProfileId <> ""
-        m.watchPlayer.ObserveFieldScoped("state", FuncName(RecordPlaybackWatch))
+    if m.watchPlayer <> invalid
+        m.watchPlayer.ObserveFieldScoped("state", FuncName(OnWatchPlayerState))
+        OnWatchPlayerState()
+    end if
+end function
+
+function OnWatchPlayerState() as void
+    if m.watchPlayer = invalid or ValidString(m.watchPlayer.state) <> "playing"
+        return
+    end if
+    if m.watchProfileId <> ""
         RecordPlaybackWatch()
     end if
+    PreloadNextShort()
 end function
 
 function CurrentWatchProfileId() as string
@@ -235,7 +255,16 @@ function OnPlaySequence() as void
     PlayVideoSequence(videoNodes, 0)
 end function
 
-function PlayVideoSequence(videoNodes as object, startIndex as integer) as void
+function OnPlayShorts() as void
+    videoNodes = m.top.playShorts
+    if videoNodes = invalid or videoNodes.Count() = 0
+        return
+    end if
+    m.top.playShorts = invalid
+    PlayVideoSequence(videoNodes, 0, true)
+end function
+
+function PlayVideoSequence(videoNodes as object, startIndex as integer, isShorts = false as boolean) as void
     index = FindPlaylistVideosInQueue(videoNodes)
     if index < 0
         for i = 0 to videoNodes.Count() - 1
@@ -248,9 +277,25 @@ function PlayVideoSequence(videoNodes as object, startIndex as integer) as void
             m.content.insertChildren(videoNodes, index)
         end if
     end if
+    if isShorts
+        for i = index to index + videoNodes.Count() - 1
+            MarkShort(m.content.getChild(i))
+        end for
+    end if
     m.top.index = index + startIndex
     RemovePlayer()
     m.top.play = true
+end function
+
+function MarkShort(node as dynamic) as void
+    if node = invalid
+        return
+    end if
+    if node.hasField("isShort")
+        node.isShort = true
+    else
+        node.addFields({ isShort: true })
+    end if
 end function
 
 function OnPlaylistLoadStateChange() as void
@@ -427,6 +472,90 @@ function OnHasNext()
     ' TODO:P1 the hasNext currently does not account for autoplay.
     message = LoungeMessages.OnHasPreviousNextChanged(m.top.hasPrevious, m.top.hasNext)
     m.top.loungeService.outgoingMessages = [message]
+end function
+
+' Shorts preload: while a Short plays, fetch the next Short's metadata and stream URLs so it starts without
+' waiting on the network. The new player takes the result through its preloadedContent field.
+function PreloadNextShort() as void
+    index = m.top.index
+    current = m.content.getChild(index)
+    nextNode = m.content.getChild(index + 1)
+    if not IsShortNode(current) or not IsShortNode(nextNode)
+        return
+    end if
+    videoId = ValidString(nextNode.videoId)
+    if videoId = "" or videoId = m.preloadVideoId
+        return
+    end if
+
+    jobQueue = m.top.jobQueue
+    webServer = m.top.webServer
+    preferences = m.top.preferences
+    if jobQueue = invalid or webServer = invalid or preferences = invalid
+        return
+    end if
+    ' the content job would block on a "backend switched" dialog here; leave that to the real load.
+    if ValidString(preferences["backend.selected"]) = "invidious" and StringUtils.IsNullOrEmpty(preferences["invidious.instance"])
+        return
+    end if
+
+    CancelShortPreload()
+    content = CreateObject("roSGNode", "ContentNode")
+    content.addFields({ videoId: videoId })
+    m.preloadVideoId = videoId
+    m.preloadContent = content
+    m.preloadReady = false
+    m.preloadJob = JobSystem.CreateCallback(OnShortPreloadDone)
+    LogInfo("Preloading next Short", videoId)
+    JobSystem.QueueJob(jobQueue, Jobs.VideoContentJob, {
+        content: content
+        invidious: m.top.invidious
+        innertube: m.top.innertube
+        preferences: preferences
+        loungeService: m.top.loungeService
+        playletServerPort: webServer.port
+        profilesService: m.top.profilesService
+    }, m.preloadJob)
+end function
+
+function OnShortPreloadDone(event as object) as void
+    JobSystem.UnobserveCallback(event.getRoSGNode())
+    m.preloadJob = invalid
+    info = event.getInfo()
+    if info.success = true and m.preloadContent <> invalid and not StringUtils.IsNullOrEmpty(m.preloadContent.url)
+        m.preloadReady = true
+        LogInfo("Preloaded next Short", m.preloadVideoId)
+        return
+    end if
+    if info.cancel <> true
+        LogWarnNoTelemetry("Short preload failed; it will load when played:", info.error)
+    end if
+    m.preloadContent = invalid
+end function
+
+' Returns the preloaded content for videoId (once), or invalid. Any other preload is dropped.
+function TakePreloadedContent(videoId as string) as dynamic
+    content = invalid
+    if m.preloadReady = true and m.preloadVideoId = ValidString(videoId)
+        content = m.preloadContent
+    end if
+    CancelShortPreload()
+    return content
+end function
+
+function CancelShortPreload() as void
+    if m.preloadJob <> invalid
+        JobSystem.UnobserveCallback(m.preloadJob)
+        m.preloadJob.cancel = true
+        m.preloadJob = invalid
+    end if
+    m.preloadVideoId = ""
+    m.preloadContent = invalid
+    m.preloadReady = false
+end function
+
+function IsShortNode(node as dynamic) as boolean
+    return node <> invalid and ValidBool(node.isShort)
 end function
 
 function CreateVideoPlayer() as object

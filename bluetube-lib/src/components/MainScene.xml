@@ -71,6 +71,7 @@
                 preferences="bind:../Preferences"
                 profilesService="bind:../ProfilesService"
                 loungeService="bind:../LoungeService"
+                webServer="bind:../WebServer"
                 jobQueue="bind:/JobQueue" />
 
             <ApplicationInfo id="ApplicationInfo"

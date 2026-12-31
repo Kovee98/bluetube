@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Home has a Shorts row, right after Recommended. Pick any Short to play it and automatically continue through the remaining Shorts in the row.
+- While watching Shorts, press Down for the next Short and Up for the previous one. The next Short loads in the background, so it starts faster.
+- Settings > Playback > Loop Shorts replays a Short when it ends instead of moving to the next one.
 - Press the star (\*) button on a focused video for its options, including Save to Watch later and Save to playlist (adds to or removes from your YouTube playlists). Holding star still opens the queue.
 - Library has a Watch later row for YouTube profiles.
 - Web Settings > Developer > BlueTube Library version has a Pre-release option that follows the newest build from the dev branch. Pre-release replaces the old Canary channel.

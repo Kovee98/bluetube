@@ -13,6 +13,7 @@
         <field id="closePlayer" type="boolean" alwaysNotify="true" onChange="OnClosePlayer" />
         <field id="playVideo" type="node" alwaysNotify="true" onChange="OnPlayVideo" />
         <field id="playSequence" type="array" onChange="OnPlaySequence" />
+        <field id="playShorts" type="array" onChange="OnPlayShorts" />
         <field id="playPlaylist" type="assocarray" alwaysNotify="true" onChange="OnPlayPlaylist" />
 
         <field id="clearQueue" type="boolean" alwaysNotify="true" onChange="OnClearQueue" />
@@ -33,6 +34,7 @@
         <field id="appController" type="node" />
         <field id="loungeService" type="node" />
         <field id="jobQueue" type="node" />
+        <field id="webServer" type="node" />
 
         <!-- Convenience functions to use from context menu -->
         <function name="FuncPlayVideo" />

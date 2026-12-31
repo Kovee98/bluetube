@@ -375,6 +375,9 @@ function OnKeyEvent(key as string, press as boolean) as boolean
     ' up the block above moves focus instead.
     if press and (key = RemoteKeys.Up or key = RemoteKeys.Down) and m.transport.transportMode = TransportController.Mode.Idle
         if not (m.chromeMode = ChromeMode.Shown or m.chromeMode = ChromeMode.FadingIn)
+            if TryShortsNavigation(key)
+                return true
+            end if
             ShowChrome()
             return true
         end if
@@ -413,6 +416,24 @@ function OnKeyEvent(key as string, press as boolean) as boolean
         return OnBackPress()
     end if
 
+    return false
+end function
+
+' Shorts: with the HUD hidden, Up goes to the previous Short and Down to the next one (like the YouTube app).
+' Returns false outside the Shorts run, so Up/Down reveal the HUD as usual.
+function TryShortsNavigation(key as string) as boolean
+    if m.videoQueue = invalid or not m.container.fullscreen or not VideoQueueUtils.IsShortAt(m.videoQueue)
+        return false
+    end if
+    if key = RemoteKeys.Up and VideoQueueUtils.IsShortAt(m.videoQueue, -1)
+        LogInfo("Shorts: Up -> previous Short")
+        m.videoQueue.previous = true
+        return true
+    else if key = RemoteKeys.Down and VideoQueueUtils.IsShortAt(m.videoQueue, 1)
+        LogInfo("Shorts: Down -> next Short")
+        m.videoQueue.next = true
+        return true
+    end if
     return false
 end function
 
@@ -1176,7 +1197,9 @@ function PlayWithContent(contentNode as object)
         videoContentNode.AddFields({ metadata: metadata })
     end if
 
-    StartVideoContentJob(videoContentNode)
+    if not UsePreloadedContent(videoContentNode)
+        StartVideoContentJob(videoContentNode)
+    end if
 
     ' tell the cast/lounge side we are loading (resets playback speed to 1.0 when playback starts).
     playbackSpeed = ValidFloat(m.top.playbackSpeed)
@@ -1191,13 +1214,7 @@ function StartVideoContentJob(videoContentNode as object)
         m.videoContentJob.cancel = true
     end if
 
-    ' the open comments belong to the previous video.
-    ClosePlayerComments()
-    m.top.content = videoContentNode
-    LoadVideoLikeStatus(ValidString(videoContentNode.videoId))
-    m.top.content.ObserveField("title", FuncName(OnContentMetaChange))
-    m.top.content.ObserveField("secondaryTitle", FuncName(OnContentMetaChange))
-    UpdateOverlayMeta()
+    SetPlayerContent(videoContentNode)
 
     input = {
         content: videoContentNode
@@ -1212,6 +1229,37 @@ function StartVideoContentJob(videoContentNode as object)
     m.videoContentJob = JobSystem.CreateCallback(OnVideoContentJobDone)
     JobSystem.QueueJob(m.jobQueue, Jobs.VideoContentJob, input, m.videoContentJob)
     LogDebug("queued VideoContentJob")
+end function
+
+function SetPlayerContent(videoContentNode as object)
+    ' the open comments belong to the previous video.
+    ClosePlayerComments()
+    m.top.content = videoContentNode
+    LoadVideoLikeStatus(ValidString(videoContentNode.videoId))
+    m.top.content.ObserveField("title", FuncName(OnContentMetaChange))
+    m.top.content.ObserveField("secondaryTitle", FuncName(OnContentMetaChange))
+    UpdateOverlayMeta()
+end function
+
+' Plays content the VideoQueue already loaded (the next Short), skipping the VideoContentJob. Returns false
+' when there is none for this video.
+function UsePreloadedContent(videoContentNode as object) as boolean
+    preloaded = m.top.preloadedContent
+    m.top.preloadedContent = invalid
+    if preloaded = invalid or ValidString(preloaded.videoId) <> ValidString(videoContentNode.videoId) or StringUtils.IsNullOrEmpty(preloaded.url)
+        return false
+    end if
+
+    LogInfo("Using preloaded content for", preloaded.videoId)
+    if videoContentNode.hasField("timestamp")
+        preloaded.addFields({ timestamp: videoContentNode.timestamp })
+    else if videoContentNode.hasField("percentDurationWatched")
+        preloaded.addFields({ percentDurationWatched: videoContentNode.percentDurationWatched })
+    end if
+    SetPlayerContent(preloaded)
+    m.playbackTelemetry.OnMetadataDone()
+    StartLoadedContent()
+    return true
 end function
 
 function OnVideoContentJobDone(event as object) as void
@@ -1235,6 +1283,12 @@ function OnVideoContentJobDone(event as object) as void
         return
     end if
 
+    StartLoadedContent()
+end function
+
+' The content (metadata + stream urls) is loaded: set up the transport, live clock, SponsorBlock, and play.
+function StartLoadedContent() as void
+    content = m.top.content
     LogInfo("VideoContentJob success, url=", content.url)
 
     metadata = content.metadata
@@ -1477,7 +1531,23 @@ end function
 '-------------------------------------------------------------------------------
 ' EOF / close lifecycle.
 '-------------------------------------------------------------------------------
+' "Loop Shorts": replay the finished Short from the start instead of moving on.
+function LoopFromStart() as void
+    LogInfo("Short finished -> loop from start")
+    m.repauseAfterSeek = false
+    if m.top.state = VideoState.Finished
+        m.top.control = VideoControl.Play
+        return
+    end if
+    ' ended early (SponsorBlock skip to the end, or a transport at EOF) while the device still plays.
+    m.transport.ForceIdleSeek(0, true)
+    ApplyTransport()
+end function
 function OnPlaybackFinished() as void
+    if VideoQueueUtils.ShouldLoopShort(m.videoQueue, m.preferences)
+        LoopFromStart()
+        return
+    end if
     ' before PlayNext/ClosePlayer: either can close this player, and send its summary, synchronously.
     m.playbackTelemetry.OnFinished()
     LogDebug("playback finished -> PlayNext or close")

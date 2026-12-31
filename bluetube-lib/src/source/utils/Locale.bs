@@ -294,6 +294,8 @@ namespace Locale
         PlaybackPreferences = "Playback preferences"
         Autoplay = "Autoplay"
         AutoplayDescription = "When you finish a video, another plays automatically"
+        LoopShorts = "Loop Shorts"
+        LoopShortsDescription = "Replay a Short when it ends instead of moving to the next one"
         PreferredQuality = "Preferred quality"
         PreferredQualityDescription = "Preferred video quality"
         AutoQuality = "Auto"
